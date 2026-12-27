@@ -43,3 +43,16 @@ The third argument to `set_config` makes the setting transaction-local. Never ac
 - Audit immutability and sensitive-field minimization review.
 
 No resident records are seeded by this migration.
+
+
+## Membership discovery and active workspace
+
+Apply `migrations/0005_membership_discovery_rls.sql` after the auth schema migration. It permits a user-context query to discover only their own active memberships; the tenant directory remains hidden from the runtime role except for tenants with an active membership matching the transaction-local `app.user_id`.
+
+The web server sets `app.user_id` only from a validated Better Auth session. The browser cannot choose that value. Active workspace selection is stored in a signed, HttpOnly, SameSite=Strict cookie, and every server-side resolution rechecks the user's active membership. The cookie is a selector, not an authorization grant.
+
+Before production:
+- Add automated tests for forged/expired active-workspace cookies and revoked memberships.
+- Add CSRF and origin tests for workspace selection.
+- Verify policies and grants under the actual restricted runtime login.
+- Ensure the application and Better Auth connection pools use the restricted runtime login, never the migration owner.
