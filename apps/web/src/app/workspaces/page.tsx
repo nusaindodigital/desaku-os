@@ -17,7 +17,7 @@ export default async function WorkspacesPage() {
       <h1>Pilih workspace desa</h1>
       <p className="workspace-intro">Halo, {current.user.name}. Pilih desa yang akan Anda kelola. Akses hanya diberikan untuk keanggotaan yang aktif.</p>
       {workspaces.length ? <WorkspacePicker workspaces={workspaces}/> : <div className="workspace-empty"><strong>Belum ada workspace yang terhubung.</strong><p>Akun Anda belum memiliki keanggotaan desa aktif. Hubungi administrator platform untuk proses undangan dan aktivasi.</p></div>}
-      <SignOutButton className="workspace-signout" label="Keluar dari akun" />
+      <p className="workspace-intro">Workspace baru yang masih dalam tahap penyiapan dapat dilengkapi melalui <a href="/onboarding/village" style={{color:"var(--green)",fontWeight:700}}>formulir profil desa</a>.</p><SignOutButton className="workspace-signout" label="Keluar dari akun" />
     </main>
   );
 }
