@@ -51,6 +51,14 @@ VALUES
    'synthetic/test-b/version-1','appointment-b.pdf','application/pdf',128,
    repeat('b',64),'synthetic-user-b');
 
+-- Synthetic institutional records are fictitious and contain no resident identifiers.
+INSERT INTO village_institutions (id,tenant_id,institution_type,name,status,created_by_user_id) VALUES
+('aaaaaaaa-4001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bpd','BPD Uji A','active','synthetic-user-a'),
+('bbbbbbbb-4001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bpd','BPD Uji B','active','synthetic-user-b');
+INSERT INTO institution_members (id,tenant_id,institution_id,full_name,position_name,term_start,status,created_by_user_id) VALUES
+('aaaaaaaa-4002-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-4001-4aaa-8aaa-aaaaaaaaaaaa','Anggota Uji A','Anggota',DATE '2026-01-01','planned','synthetic-user-a'),
+('bbbbbbbb-4002-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-4001-4bbb-8bbb-bbbbbbbbbbbb','Anggota Uji B','Anggota',DATE '2026-01-01','planned','synthetic-user-b');
+
 -- Verify the database-enforced territory chain with synthetic tenant A rows.
 INSERT INTO territories (id, tenant_id, parent_id, code, name, territory_type) VALUES
 ('aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', (SELECT id FROM territories WHERE tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND territory_type = 'village'), 'D1', 'Dusun Uji', 'dusun'),
@@ -160,6 +168,10 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % documents', n; END IF;
   SELECT count(*) INTO n FROM document_versions;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % document versions', n; END IF;
+  SELECT count(*) INTO n FROM village_institutions;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % institutions', n; END IF;
+  SELECT count(*) INTO n FROM institution_members;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % institution members', n; END IF;
 END
 $test$;
 
@@ -198,6 +210,10 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 archive document, got %', n; END IF;
   SELECT count(*) INTO n FROM document_versions;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 archive version, got %', n; END IF;
+  SELECT count(*) INTO n FROM village_institutions;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 institution, got %', n; END IF;
+  SELECT count(*) INTO n FROM institution_members;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 institution member, got %', n; END IF;
 END
 $test$;
 
