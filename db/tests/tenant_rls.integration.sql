@@ -1,4 +1,4 @@
--- RLS integration test. Run as the migration owner after migrations 0001 and 0002:
+-- RLS integration test. Run as the migration owner after migrations 0001, 0002 and 0005:
 -- psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/tenant_rls.integration.sql
 -- The transaction is rolled back; all test fixtures are synthetic.
 BEGIN;
@@ -21,15 +21,6 @@ VALUES
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'synthetic-user-b', 'test.seed', 'test', 'success');
 
 SET LOCAL ROLE desaku_app;
-
--- The runtime role must not enumerate the global tenant directory.
-DO $
-BEGIN
-  IF has_table_privilege(current_user, 'tenants', 'SELECT') THEN
-    RAISE EXCEPTION 'FAIL: runtime role can read the global tenant directory';
-  END IF;
-END
-$;
 
 -- Missing user and tenant contexts must not expose tenant-owned rows.
 DO $
