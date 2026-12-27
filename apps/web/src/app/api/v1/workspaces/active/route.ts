@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
   const origin = request.headers.get("origin");
   const expectedOrigin = process.env.BETTER_AUTH_URL || "http://localhost:3000";
-  if (origin && new URL(origin).origin !== new URL(expectedOrigin).origin) {
+  if (!origin || new URL(origin).origin !== new URL(expectedOrigin).origin) {
     return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
   }
 
