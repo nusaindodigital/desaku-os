@@ -79,3 +79,21 @@ pnpm --filter @desaku/web auth:check
 ```
 
 The SQL in migration 0003 is an initial hand-authored schema based on Better Auth's documented core tables. The CLI schema check is mandatory; reconcile any difference by creating a new forward-only migration. Do not edit an already-applied migration in a deployed database.
+
+
+## Controlled first workspace provisioning
+
+The operator bootstrap utility is in `apps/web/scripts/provision-workspace.mjs`. It does not create passwords or identities. It accepts only an existing Better Auth user whose email is verified, creates a tenant in `provisioning` state, attaches that user as an active member, seeds a starter role/permission catalogue, assigns only the `workspace_admin` role, and writes an audit event in one transaction.
+
+Run it from the repository root after migrations 0001, 0002, 0003 and 0005 have been applied:
+
+```bash
+export MIGRATION_DATABASE_URL='postgresql://<operator>:<secret>@<host>:5432/<database>'
+pnpm --filter @desaku/web workspace:provision --slug hendrosari --name "Pemerintah Desa Hendrosari" --owner-user-id "<verified-better-auth-user-id>"
+```
+
+Use a secret manager or a protected shell environment for the connection string; never commit it, paste it into chat, or use the runtime `DATABASE_URL`. The script is intentionally operator-run and is not exposed through an HTTP route. It is safe to retry only after checking whether the slug already exists; duplicate slugs abort without mutation.
+
+The created workspace remains `provisioning` and is not shown in the normal active-workspace picker until a separate village-profile onboarding/activation workflow is implemented and reviewed. The bootstrap role is a workspace administration role, not a legal village office appointment and does not grant authority to approve or sign official documents. Role grants are starter defaults requiring review against the village's approved organizational structure and separation-of-duties rules.
+
+This utility is not yet a production identity-provisioning flow. The first verified Better Auth identity must be created through a separately reviewed operator procedure using Better Auth-supported APIs; never insert password hashes or account rows by hand.
