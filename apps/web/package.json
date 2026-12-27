@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "auth:generate": "auth generate --config ./src/lib/auth.ts",
+    "auth:check": "auth check schema --config ./src/lib/auth.ts"
   },
   "dependencies": {
+    "better-auth": "1.7.32",
     "next": "16.5.3",
     "pg": "^8.16.3",
     "react": "^19.2.0",
