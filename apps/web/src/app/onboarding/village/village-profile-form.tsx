@@ -2,7 +2,7 @@
 import {useState} from "react";
 import type {FormEvent} from "react";
 type Workspace={id:string;slug:string;name:string};
-const initial={officialName:"",displayName:"",provinceName:"Jawa Timur",regencyName:"Kabupaten Gresik",districtName:"Kecamatan Menganti",postalCode:"",officeAddress:"",officePhone:"",officeEmail:"",websiteUrl:""};
+const initial={officialName:"",displayName:"",provinceName:"",regencyName:"",districtName:"",postalCode:"",officeAddress:"",officePhone:"",officeEmail:"",websiteUrl:""};
 export function VillageProfileForm({workspaces}:{workspaces:Workspace[]}){
  const [tenantId,setTenantId]=useState(workspaces[0]?.id??"");const [f,setF]=useState(initial);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
  function set(k:keyof typeof initial,v:string){setF(old=>({...old,[k]:v}))}
