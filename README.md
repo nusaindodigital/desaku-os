@@ -23,8 +23,10 @@ The repository currently contains research, requirements, data-model drafts, sec
 6. [Architecture Decision Records](docs/architecture/ARCHITECTURE_DECISION_RECORDS.md)
 7. [Research Register](docs/RESEARCH_REGISTER.md)
 8. [Preliminary Regulatory Mapping](docs/legal/PRELIMINARY_REGULATORY_MAPPING.md)
-9. [Canonical Data Model Draft](docs/data/CANONICAL_DATA_MODEL_DRAFT.md)
-10. [Initial ERD and Relationship Rules](docs/data/INITIAL_ERD_AND_RELATIONSHIP_RULES.md)
+9. [Database Schema Blueprint](docs/data/DATABASE_SCHEMA_BLUEPRINT.md)
+10. [Database Migration and Rollout Plan](docs/data/DATABASE_MIGRATION_AND_ROLLOUT_PLAN.md)
+11. [Canonical Data Model Draft](docs/data/CANONICAL_DATA_MODEL_DRAFT.md)
+12. [Initial ERD and Relationship Rules](docs/data/INITIAL_ERD_AND_RELATIONSHIP_RULES.md)
 
 ## Product scope at a glance
 
