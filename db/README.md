@@ -35,8 +35,8 @@ The third argument to `set_config` makes the setting transaction-local. Never ac
 
 ## Security gates still outstanding
 
-- Runtime role and explicit GRANT/REVOKE policy.
-- Automated two-tenant tests executed as the actual runtime role.
+- Runtime role and explicit GRANT/REVOKE policy (migration 0002 adds the non-owner role; the global tenant directory is intentionally not readable by it).
+- Automated two-tenant tests executed as the actual runtime role (`db/tests/tenant_rls.integration.sql` uses synthetic fixtures and rolls back).
 - Tests for absent/invalid tenant context, cross-tenant foreign keys and writes.
 - Review of tenant provisioning and membership bootstrap, including the no-tenant-context path.
 - Migration rollback and restore rehearsal.
