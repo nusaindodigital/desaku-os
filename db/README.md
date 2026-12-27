@@ -72,6 +72,7 @@ Apply reviewed migrations in this order:
 8. `0008_government_organization_integrity.sql`
 9. `0009_document_archive_foundation.sql`
 10. `0010_official_assignment_activation_guard.sql`
+11. `0011_village_institutions_foundation.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -141,3 +142,8 @@ This migration does not implement binary upload, object storage, virus scanning 
 
 
 Migration `0010_official_assignment_activation_guard.sql` prevents an assignment from being marked active without a named office holder. Activation through the API additionally requires a verified appointment document with at least one clean-scanned version and the separate `official_assignments.verify` permission. Planned assignments cannot be treated as appointments.
+
+
+## BPD and village institutions foundation (migration 0011)
+
+Migration `0011_village_institutions_foundation.sql` adds tenant-isolated institution profiles and membership-term records. Institution categories are reference classifications only; they do not declare that every institution is mandatory or legally equivalent. Member records intentionally omit NIK, KK, birth date, address and phone fields. Active membership rows require an appointment-evidence reference, but legal verification and member-management UI/API are not yet implemented. Treat names and terms as restricted data and do not seed real member information before the access matrix and applicable legal basis are approved.
