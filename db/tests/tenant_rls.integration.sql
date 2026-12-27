@@ -32,6 +32,34 @@ INSERT INTO government_units (tenant_id, code, name, unit_type) VALUES
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PEMDES', 'Pemerintah Desa Uji A', 'village_government'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PEMDES', 'Pemerintah Desa Uji B', 'village_government');
 
+-- Verify the database-enforced territory chain with synthetic tenant A rows.
+INSERT INTO territories (id, tenant_id, parent_id, code, name, territory_type) VALUES
+('aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', (SELECT id FROM territories WHERE tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND territory_type = 'village'), 'D1', 'Dusun Uji', 'dusun'),
+('aaaaaaaa-1002-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa', 'RW1', 'RW 01', 'rw'),
+('aaaaaaaa-1003-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-1002-4aaa-8aaa-aaaaaaaaaaaa', 'RT1', 'RT 01', 'rt');
+
+DO $test$
+BEGIN
+  BEGIN
+    INSERT INTO territories (tenant_id, parent_id, code, name, territory_type)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      (SELECT id FROM territories WHERE tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND territory_type = 'village'),
+      'BAD-RW', 'RW Salah Induk', 'rw');
+    RAISE EXCEPTION 'FAIL: invalid territory parent type unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    UPDATE territories SET parent_id = 'aaaaaaaa-1003-4aaa-8aaa-aaaaaaaaaaaa'
+    WHERE id = 'aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa';
+    RAISE EXCEPTION 'FAIL: invalid hierarchy update unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+END
+$test$;
+
 SET LOCAL ROLE desaku_app;
 
 DO $test$
@@ -92,7 +120,7 @@ BEGIN
   SELECT count(*) INTO n FROM village_profiles;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 village profile, got %', n; END IF;
   SELECT count(*) INTO n FROM territories;
-  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 root territory, got %', n; END IF;
+  IF n <> 4 THEN RAISE EXCEPTION 'FAIL: tenant A expected 4 valid territory levels, got %', n; END IF;
   SELECT count(*) INTO n FROM government_units;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 government unit, got %', n; END IF;
 END
