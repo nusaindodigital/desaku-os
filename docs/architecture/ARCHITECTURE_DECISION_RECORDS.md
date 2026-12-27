@@ -17,7 +17,7 @@
 | ADR-011 | Web framework | Next.js App Router + TypeScript in a single web application | Fast delivery, server-rendered UI and versioned Route Handler API; preserve module boundaries in code | Accepted for pilot foundation |
 | ADR-012 | Package management | pnpm workspace; modular monolith without premature microservices | Shared contracts and tooling can be added as real module boundaries emerge | Accepted for pilot foundation |
 | ADR-013 | Database access | PostgreSQL with explicit SQL migrations and `pg` driver initially | Direct control over transaction-local tenant context and RLS; avoid ORM abstractions until policy behavior is proven | Accepted for pilot foundation |
-| ADR-014 | Authentication provider | Defer provider selection; require standards-based, server-validated sessions | Avoid binding identity and membership model to a vendor before deployment, cost and recovery requirements are assessed | Open; no authentication enabled |
+| ADR-014 | Authentication provider | Better Auth with PostgreSQL-backed sessions in a dedicated `auth` schema | Standards-based server-side sessions, built-in password hashing, sign-up disabled until invitation/provisioning exists; verify schema and runtime behavior before production | Accepted for pilot foundation; implementation unverified |
 
 ## Rejected defaults
 
@@ -39,3 +39,15 @@ Revisit an ADR only with evidence: measured scale, security test findings, opera
 The initial executable scaffold uses Next.js App Router, TypeScript, pnpm workspaces and PostgreSQL. The current Next.js official installation documentation lists Node.js 20.9+ as the minimum and recommends the App Router for new applications. The PostgreSQL driver is used with explicit SQL migrations so transaction-local tenant context and RLS behavior remain visible and testable.
 
 The initial dashboard is presentation-only. No authentication provider, tenant provisioning workflow, application runtime database role or production deployment is configured. ADR-014 remains open. The first RLS migration is a starting point and is not a security certification; two-tenant negative tests under the actual restricted runtime role are a release blocker.
+
+## Authentication decision evidence
+
+Better Auth was selected after reviewing its current official documentation. It supports Next.js App Router handlers, PostgreSQL through the `pg` Pool, database-backed sessions, and email/password authentication. The project config uses a dedicated PostgreSQL `auth` schema and disables public sign-up: user creation must be tied to a later administrator-controlled invitation/provisioning workflow. The auth schema is kept separate from tenant business tables; tenant membership remains owned by DESAKU OS and must be resolved server-side on every protected request.
+
+References:
+- Better Auth installation and Next.js handler: https://better-auth.com/docs/installation
+- Better Auth PostgreSQL adapter: https://better-auth.com/docs/adapters/postgresql
+- Better Auth database/session schema: https://better-auth.com/docs/concepts/database
+- Better Auth email/password options: https://better-auth.com/docs/authentication/email-password
+
+The initial SQL schema is a project migration draft and must be checked against the installed Better Auth CLI schema before use. Do not enable production sign-in until the schema check, dependency installation, build, login/session tests, rate-limit strategy and tenant-membership authorization tests pass.
