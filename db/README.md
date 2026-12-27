@@ -56,3 +56,26 @@ Before production:
 - Add CSRF and origin tests for workspace selection.
 - Verify policies and grants under the actual restricted runtime login.
 - Ensure the application and Better Auth connection pools use the restricted runtime login, never the migration owner.
+
+
+## Migration order
+
+Apply reviewed migrations in this order:
+
+1. `0001_platform_tenant_security.sql`
+2. `0002_runtime_role_grants.sql`
+3. Create the local runtime login with `db/local/create-runtime-login.sql`.
+4. `0003_auth_schema.sql`
+5. `0005_membership_discovery_rls.sql`
+
+The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
+
+## Authentication schema verification
+
+After installing dependencies, run:
+
+```bash
+pnpm --filter @desaku/web auth:check
+```
+
+The SQL in migration 0003 is an initial hand-authored schema based on Better Auth's documented core tables. The CLI schema check is mandatory; reconcile any difference by creating a new forward-only migration. Do not edit an already-applied migration in a deployed database.
