@@ -90,7 +90,7 @@ Run it from the repository root after migrations 0001, 0002, 0003 and 0005 have 
 
 ```bash
 export MIGRATION_DATABASE_URL='postgresql://<operator>:<secret>@<host>:5432/<database>'
-pnpm --filter @desaku/web workspace:provision --slug hendrosari --name "Pemerintah Desa Hendrosari" --owner-user-id "<verified-better-auth-user-id>"
+pnpm --filter @desaku/web workspace:provision -- --slug hendrosari --name "Pemerintah Desa Hendrosari" --owner-user-id "<verified-better-auth-user-id>"
 ```
 
 Use a secret manager or a protected shell environment for the connection string; never commit it, paste it into chat, or use the runtime `DATABASE_URL`. The script is intentionally operator-run and is not exposed through an HTTP route. It is safe to retry only after checking whether the slug already exists; duplicate slugs abort without mutation.
