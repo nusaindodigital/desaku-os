@@ -1,0 +1,13 @@
+{
+  "name": "desaku-os",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "dev": "pnpm --filter @desaku/web dev",
+    "build": "pnpm --filter @desaku/web build",
+    "lint": "pnpm --filter @desaku/web lint",
+    "typecheck": "pnpm --filter @desaku/web typecheck"
+  }
+}
