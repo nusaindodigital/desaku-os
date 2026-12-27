@@ -1,2 +1,47 @@
-# desaku-os
-Integrated Village Governance System
+# DESAKU OS
+
+**Urusan Desa, Lebih Mudah.**
+
+DESAKU OS is being designed as a secure, multi-tenant operating workspace for Indonesian village governments. The pilot context is Desa Hendrosari, Kecamatan Menganti, Kabupaten Gresik, Jawa Timur.
+
+> **Product scope:** A complete village-government administration and governance workspace — not a correspondence-only application.  
+> **Product principle:** Fitur lengkap di belakang, sederhana di depan.
+
+## Project status
+
+**Current stage: product definition, workflow research, legacy-system assessment and architecture foundations.**
+
+The repository currently contains research, requirements, data-model drafts, security blueprints and audit tooling. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed.
+
+## Start here
+
+1. [Project Charter](docs/PROJECT_CHARTER.md)
+2. [Full Product Scope and Module Blueprint](docs/product/FULL_PRODUCT_SCOPE_AND_MODULE_BLUEPRINT.md)
+3. [Module Requirements Matrix — 20 modules](docs/product/MODULE_REQUIREMENTS_MATRIX.md)
+4. [Multi-Tenant Security and RLS Blueprint](docs/security/MULTITENANT_SECURITY_AND_RLS_BLUEPRINT.md)
+5. [Research Register](docs/RESEARCH_REGISTER.md)
+6. [Preliminary Regulatory Mapping](docs/legal/PRELIMINARY_REGULATORY_MAPPING.md)
+7. [Canonical Data Model Draft](docs/data/CANONICAL_DATA_MODEL_DRAFT.md)
+8. [Initial ERD and Relationship Rules](docs/data/INITIAL_ERD_AND_RELATIONSHIP_RULES.md)
+
+## Product scope at a glance
+
+The 20 capability areas cover platform and tenant management; users, roles and authority; village profile and organization; territory; population and family administration; public services; correspondence and official documents; general administration; meetings and deliberations; planning and development documentation; village legal products; asset inventory; social assistance administration; village personnel; BPD and village institutions; digital archive; public information and village portal; reports and analytics; AI assistant and knowledge center; and integration/data exchange.
+
+Delivery is phased to reduce risk and validate real workflows. Phasing does not remove any of the agreed product modules.
+
+## Explicit boundaries
+
+- DESAKU OS does not replace Siskeudes and is not a village financial-accounting or APBDes ledger system.
+- It does not directly mutate authoritative Dukcapil/SIAK data without an approved legal and technical integration.
+- AI may assist with retrieval, analysis and drafting, but cannot make official decisions, approve eligibility or sign/issue official acts autonomously.
+- Sensitive resident, family, social-assistance, personnel and institutional data must never be exposed publicly by default.
+
+## Working principles
+
+- Verify laws and local rules using authoritative sources before hardcoding workflows.
+- Validate operational processes with pilot users.
+- Enforce tenant isolation and authorization server-side and at the database layer.
+- Use least privilege, auditability, privacy-by-design and secure data lifecycle controls.
+- Keep decisions, assumptions, evidence gaps and acceptance criteria documented.
+- Do not publish legacy binaries, database files, credentials or personal data.
