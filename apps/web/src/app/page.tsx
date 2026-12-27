@@ -33,7 +33,7 @@ export default async function HomePage() {
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">D</div><div><div className="brand-name">DESAKU OS</div><div className="brand-sub">Urusan Desa, Lebih Mudah</div></div></div>
         <div><div className="nav-label">Workspace</div><nav className="nav">{navigation.map(([icon, label], index) => <a className={index === 0 ? "active" : ""} href="#" key={label}><span className="nav-icon">{icon}</span>{label}</a>)}</nav></div>
-        <div className="sidebar-foot">PILOT WORKSPACE<br/><strong>{workspace.name}</strong><br/>Menganti · Gresik · Jawa Timur<br/><br/>DESAKU OS · Fondasi v0.2</div>
+        <div className="sidebar-foot">WORKSPACE AKTIF<br/><strong>{workspace.name}</strong><br/><br/>DESAKU OS · Fondasi v0.2</div>
       </aside>
       <main className="main">
         <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{current.user.name}</span><SignOutButton /><div className="avatar">{current.user.name.slice(0, 2).toUpperCase()}</div></div></header>
@@ -46,7 +46,7 @@ export default async function HomePage() {
             <div className="stat"><div className="stat-label">Batas sistem keuangan</div><div className="stat-value">Siskeudes</div><div className="stat-note">Bukan pengganti akuntansi desa</div></div>
           </div>
           <div className="section-head"><h2>Akses modul</h2><span>Fondasi navigasi · seluruh domain produk</span></div>
-          <div className="modules">{modules.map(([icon, title, description]) => <a className="module-card" href="#" key={title}><div className="module-icon">{icon}</div><h3>{title}</h3><p>{description}</p></a>)}</div>
+          <div className="modules">{modules.map(([icon, title, description]) => <a className="module-card" href={title === "Tata Pemerintahan" ? "/pemerintahan/wilayah" : "#"} key={title}><div className="module-icon">{icon}</div><h3>{title}</h3><p>{description}</p></a>)}</div>
           <div className="bottom-grid">
             <div className="panel"><h2>Ruang kerja pemerintahan desa</h2><div className="activity"><span className="activity-dot"/><div><strong>Pelayanan dan administrasi terhubung</strong><small>Permohonan warga dapat menjadi dasar proses dokumen dan arsip.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Perencanaan berbasis musyawarah</strong><small>Agenda, hasil musyawarah, keputusan, dan dokumen perencanaan.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Data terlindungi antar desa</strong><small>Setiap workspace memiliki batas akses dan data tersendiri.</small></div></div></div>
             <div className="panel"><h2>Status fondasi</h2><div className="notice"><strong>Mode pengembangan.</strong><br/>Autentikasi dasar sudah dipasang. Pemilihan tenant, provisioning, hak akses domain, dan alur operasional masih dalam pembangunan. Jangan gunakan untuk menyimpan data penduduk atau dokumen resmi.</div></div>
