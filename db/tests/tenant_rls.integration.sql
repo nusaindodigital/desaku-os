@@ -60,6 +60,45 @@ BEGIN
 END
 $test$;
 
+-- Government organization integrity: hierarchy and active appointment overlap.
+INSERT INTO government_units (id, tenant_id, parent_unit_id, code, name, unit_type) VALUES
+('aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ (SELECT id FROM government_units WHERE tenant_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND unit_type='village_government'),
+ 'SEKRETARIAT', 'Sekretariat Uji', 'secretariat'),
+('aaaaaaaa-2002-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ 'aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa', 'URUSAN-A', 'Urusan Uji', 'affair');
+
+DO $test$
+BEGIN
+  BEGIN
+    INSERT INTO government_units (tenant_id, parent_unit_id, code, name, unit_type)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', NULL, 'BAD-ROOT', 'Unit tanpa induk', 'affair');
+    RAISE EXCEPTION 'FAIL: non-root government unit without parent unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE government_units SET parent_unit_id='aaaaaaaa-2002-4aaa-8aaa-aaaaaaaaaaaa'
+    WHERE id='aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa';
+    RAISE EXCEPTION 'FAIL: government unit cycle unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO official_assignments
+      (tenant_id, government_unit_id, office_code, office_name, holder_display_name, valid_from, valid_to, status)
+    VALUES
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa',
+       'SEKDES', 'Sekretaris Desa', 'Pejabat Uji A', DATE '2026-01-01', DATE '2026-12-31', 'active');
+    INSERT INTO official_assignments
+      (tenant_id, government_unit_id, office_code, office_name, holder_display_name, valid_from, valid_to, status)
+    VALUES
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa',
+       'SEKDES', 'Sekretaris Desa', 'Pejabat Uji B', DATE '2026-06-01', NULL, 'active');
+    RAISE EXCEPTION 'FAIL: overlapping active office assignments unexpectedly succeeded';
+  EXCEPTION WHEN exclusion_violation THEN NULL;
+  END;
+END
+$test$;
+
 SET LOCAL ROLE desaku_app;
 
 DO $test$
