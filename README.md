@@ -9,9 +9,9 @@ DESAKU OS is being designed as a secure, multi-tenant operating workspace for In
 
 ## Project status
 
-**Current stage: product definition, workflow research, legacy-system assessment and architecture foundations.**
+**Current stage: application foundation and authentication integration in progress.**
 
-The repository currently contains research, requirements, data-model drafts, security blueprints and audit tooling. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed.
+The repository currently contains research, requirements, data-model drafts, security blueprints and audit tooling. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed. Authentication code and SQL schema are committed but have not yet been installed or executed in a live environment.
 
 ## Start here
 
@@ -70,14 +70,14 @@ pnpm install
 docker compose up -d postgres
 ```
 
-Copy `.env.example` to `apps/web/.env.local` and keep local secrets out of Git. Apply the initial migration using a dedicated migration credential:
+Copy `.env.example` to `apps/web/.env.local`, generate a unique `BETTER_AUTH_SECRET` using `openssl rand -base64 32`, and keep local secrets out of Git. Apply migrations 0001, 0002, and 0003 using a dedicated migration credential:
 
 ```bash
 psql "postgresql://<migration-user>:<password>@localhost:5433/desaku_os" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The dashboard is a UI scaffold only; authentication, tenant provisioning, runtime database grants, and operational module workflows are not yet enabled. Do not enter real resident data.
+Open `http://localhost:3000`. The sign-in flow uses Better Auth with sign-up disabled. Provisioning and tenant membership assignment are not yet enabled. The auth schema must pass the Better Auth schema check before sign-in is used. Do not enter real resident data.
 
 ### Security implementation status
 
