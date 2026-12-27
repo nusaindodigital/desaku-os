@@ -91,6 +91,12 @@ export async function PATCH(req:NextRequest){
   const permission=status==="active"?"official_assignments.verify":"official_assignments.manage";
   const result=await authorized(c.session.user.id,c.workspace.id,permission,async client=>{
    if(status==="active"){
+    const assignment=await client.query("SELECT holder_display_name,valid_from,valid_to FROM official_assignments WHERE tenant_id=$1 AND id=$2 AND status='planned' FOR UPDATE",[c.workspace.id,id]);
+    if(!assignment.rowCount)return{notFound:true};
+    const startDate=new Date(assignment.rows[0].valid_from);
+    const endDate=assignment.rows[0].valid_to?new Date(assignment.rows[0].valid_to):null;
+    const today=new Date();today.setHours(0,0,0,0);
+    if(!assignment.rows[0].holder_display_name||startDate>today||(endDate&&endDate<today))return{invalidActiveDates:true};
     const evidence=await client.query(`SELECT d.id FROM documents d
       JOIN document_versions v ON v.tenant_id=d.tenant_id AND v.document_id=d.id
       WHERE d.tenant_id=$1 AND d.id=$2 AND d.status='verified'
@@ -103,7 +109,7 @@ export async function PATCH(req:NextRequest){
    }
    const q=await client.query(`UPDATE official_assignments SET status=$3,
     valid_to=CASE WHEN $3='ended' AND valid_to IS NULL THEN CURRENT_DATE ELSE valid_to END,updated_at=now()
-    WHERE tenant_id=$1 AND id=$2 AND status IN ('planned','active')
+    WHERE tenant_id=$1 AND id=$2 AND status IN ('planned','active') AND ($3 <> 'ended' OR status='active')
     RETURNING id,status,valid_to AS "validTo",source_document_id AS "sourceDocumentId"`,[c.workspace.id,id,status]);
    if(!q.rowCount)return{notFound:true};
    await client.query(`INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
@@ -112,6 +118,7 @@ export async function PATCH(req:NextRequest){
   });
   if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});
   if(result&&typeof result==="object"&&"evidenceRequired"in result)return NextResponse.json({error:"verified_appointment_document_required"},{status:422});
+  if(result&&typeof result==="object"&&"invalidActiveDates"in result)return NextResponse.json({error:"active_assignment_requires_holder_and_current_effective_dates"},{status:422});
   if(result&&typeof result==="object"&&"notFound"in result)return NextResponse.json({error:"not_found_or_already_closed"},{status:404});
   return NextResponse.json({data:result});
  }catch(e){
