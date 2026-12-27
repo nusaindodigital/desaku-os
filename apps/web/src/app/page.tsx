@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { getCurrentSession } from "@/server/auth/session";
+
 const navigation = [
   ["⌂", "Beranda"], ["▣", "Pelayanan"], ["♙", "Penduduk"], ["▥", "Pemerintahan"],
   ["▤", "Administrasi"], ["⌖", "Perencanaan"], ["◇", "Aset"], ["▧", "Arsip"],
@@ -15,16 +18,21 @@ const modules = [
   ["▧", "Arsip Digital", "Klasifikasi, pencarian, dan retensi arsip."],
 ];
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const current = await getCurrentSession();
+  if (!current) redirect("/login");
+
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">D</div><div><div className="brand-name">DESAKU OS</div><div className="brand-sub">Urusan Desa, Lebih Mudah</div></div></div>
         <div><div className="nav-label">Workspace</div><nav className="nav">{navigation.map(([icon, label], index) => <a className={index === 0 ? "active" : ""} href="#" key={label}><span className="nav-icon">{icon}</span>{label}</a>)}</nav></div>
-        <div className="sidebar-foot">PILOT WORKSPACE<br/><strong>Desa Hendrosari</strong><br/>Menganti · Gresik · Jawa Timur<br/><br/>DESAKU OS · Fondasi v0.1</div>
+        <div className="sidebar-foot">PILOT WORKSPACE<br/><strong>Desa Hendrosari</strong><br/>Menganti · Gresik · Jawa Timur<br/><br/>DESAKU OS · Fondasi v0.2</div>
       </aside>
       <main className="main">
-        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>Workspace Desa</span><div className="avatar">DH</div></div></header>
+        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{current.user.name}</span><form action="/api/auth/sign-out" method="post"><button className="signout-button" type="submit">Keluar</button></form><div className="avatar">{current.user.name.slice(0, 2).toUpperCase()}</div></div></header>
         <section className="content">
           <div className="welcome"><div><div className="eyebrow">Sistem Informasi Pemerintahan Desa</div><h1>Selamat datang di DESAKU OS</h1><p className="subtitle">Satu ruang kerja untuk pelayanan, administrasi, dan tata kelola desa.</p></div><div className="date-pill">Pilot · Desa Hendrosari</div></div>
           <div className="stats">
@@ -37,7 +45,7 @@ export default function HomePage() {
           <div className="modules">{modules.map(([icon, title, description]) => <a className="module-card" href="#" key={title}><div className="module-icon">{icon}</div><h3>{title}</h3><p>{description}</p></a>)}</div>
           <div className="bottom-grid">
             <div className="panel"><h2>Ruang kerja pemerintahan desa</h2><div className="activity"><span className="activity-dot"/><div><strong>Pelayanan dan administrasi terhubung</strong><small>Permohonan warga dapat menjadi dasar proses dokumen dan arsip.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Perencanaan berbasis musyawarah</strong><small>Agenda, hasil musyawarah, keputusan, dan dokumen perencanaan.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Data terlindungi antar desa</strong><small>Setiap workspace memiliki batas akses dan data tersendiri.</small></div></div></div>
-            <div className="panel"><h2>Status fondasi</h2><div className="notice"><strong>Mode pengembangan.</strong><br/>Tampilan ini adalah kerangka antarmuka awal. Autentikasi, koneksi database, data operasional, dan alur persetujuan belum diaktifkan. Jangan gunakan untuk menyimpan data penduduk atau dokumen resmi.</div></div>
+            <div className="panel"><h2>Status fondasi</h2><div className="notice"><strong>Mode pengembangan.</strong><br/>Autentikasi dasar sudah dipasang. Pemilihan tenant, provisioning, hak akses domain, dan alur operasional masih dalam pembangunan. Jangan gunakan untuk menyimpan data penduduk atau dokumen resmi.</div></div>
           </div>
         </section>
       </main>
