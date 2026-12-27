@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "auth:generate": "auth generate --config ./src/lib/auth.ts",
-    "auth:check": "auth check schema --config ./src/lib/auth.ts"
+    "auth:check": "auth check schema --config ./src/lib/auth.ts",
+    "workspace:provision": "node scripts/provision-workspace.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.32",
