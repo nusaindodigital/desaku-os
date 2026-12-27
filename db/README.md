@@ -67,6 +67,7 @@ Apply reviewed migrations in this order:
 3. Create the local runtime login with `db/local/create-runtime-login.sql`.
 4. `0003_auth_schema.sql`
 5. `0005_membership_discovery_rls.sql`
+6. `0006_village_core.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -97,3 +98,15 @@ Use a secret manager or a protected shell environment for the connection string;
 The created workspace remains `provisioning` and is not shown in the normal active-workspace picker until a separate village-profile onboarding/activation workflow is implemented and reviewed. The bootstrap role is a workspace administration role, not a legal village office appointment and does not grant authority to approve or sign official documents. Role grants are starter defaults requiring review against the village's approved organizational structure and separation-of-duties rules.
 
 This utility is not yet a production identity-provisioning flow. The first verified Better Auth identity must be created through a separately reviewed operator procedure using Better Auth-supported APIs; never insert password hashes or account rows by hand.
+
+## Village core schema (migration 0006)
+
+Migration `0006_village_core.sql` adds tenant-scoped foundations for:
+- `village_profiles`: verified official identity and contact/profile data; status starts at draft.
+- `territories`: village, dusun, RW and RT hierarchy with tenant-safe parent references.
+- `government_units`: organizational units and their hierarchy.
+- `official_assignments`: effective-dated office/position assignments; a workspace admin role is not treated as a legal appointment.
+
+All four tables enforce RLS and grant runtime access only through `desaku_app`. CI seeds synthetic records for two tenants and tests absent-context isolation, tenant-local reads and cross-tenant insert rejection. These tests do not establish the legal correctness of a village's real organizational chart or office-holder data.
+
+Do not populate official codes, boundaries, office holders or legal-document references from guesses. The onboarding workflow must collect evidence and preserve source/provenance before a profile can be marked verified or active.
