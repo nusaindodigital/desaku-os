@@ -68,6 +68,7 @@ Apply reviewed migrations in this order:
 4. `0003_auth_schema.sql`
 5. `0005_membership_discovery_rls.sql`
 6. `0006_village_core.sql`
+7. `0007_territory_hierarchy_integrity.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -110,3 +111,10 @@ Migration `0006_village_core.sql` adds tenant-scoped foundations for:
 All four tables enforce RLS and grant runtime access only through `desaku_app`. CI seeds synthetic records for two tenants and tests absent-context isolation, tenant-local reads and cross-tenant insert rejection. These tests do not establish the legal correctness of a village's real organizational chart or office-holder data.
 
 Do not populate official codes, boundaries, office holders or legal-document references from guesses. The onboarding workflow must collect evidence and preserve source/provenance before a profile can be marked verified or active.
+
+
+## Territory hierarchy integrity (migration 0007)
+
+Migration `0007_territory_hierarchy_integrity.sql` enforces the territory parent chain in PostgreSQL, not only in the UI: a village is a root, dusun belongs to a village, RW belongs to a dusun, and RT belongs to an RW. It also limits each tenant to one village root and rejects parent-type violations and hierarchy cycles. The trigger executes with the caller's database privileges and does not bypass RLS.
+
+The constraint is structural; it does not validate official boundary codes or prove that the entered territory names match government records.
