@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { Pool } from "pg";
+import { getDatabasePool } from "@/server/db/pool";
 
 const databaseUrl = process.env.DATABASE_URL;
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -8,16 +8,7 @@ if (process.env.NODE_ENV === "production" && (!databaseUrl || !authSecret || aut
   throw new Error("DATABASE_URL and a 32+ character BETTER_AUTH_SECRET are required in production");
 }
 
-const authPool = databaseUrl
-  ? new Pool({
-      connectionString: databaseUrl,
-      max: 5,
-      connectionTimeoutMillis: 5000,
-      idleTimeoutMillis: 30000,
-      // Auth data lives in its own schema. Tenant business data remains in public.
-      options: "-c search_path=auth",
-    })
-  : undefined;
+const authPool = databaseUrl ? getDatabasePool() : undefined;
 
 export const auth = betterAuth({
   appName: "DESAKU OS",
