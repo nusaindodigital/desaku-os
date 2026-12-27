@@ -8,6 +8,7 @@
     "dev": "pnpm --filter @desaku/web dev",
     "build": "pnpm --filter @desaku/web build",
     "lint": "pnpm --filter @desaku/web lint",
-    "typecheck": "pnpm --filter @desaku/web typecheck"
+    "typecheck": "pnpm --filter @desaku/web typecheck",
+    "db:test:rls": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/tests/tenant_rls.integration.sql"
   }
 }
