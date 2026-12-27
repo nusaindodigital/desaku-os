@@ -77,7 +77,7 @@ psql "postgresql://<migration-user>:<password>@localhost:5433/desaku_os" -v ON_E
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The sign-in flow uses Better Auth with sign-up disabled. Provisioning and tenant membership assignment are not yet enabled. The auth schema must pass the Better Auth schema check before sign-in is used. Do not enter real resident data.
+Open `http://localhost:3000`. The sign-in flow uses Better Auth with sign-up disabled. Auth data is isolated in the PostgreSQL `auth` schema. Workspace discovery is restricted to active memberships using transaction-local `app.user_id`; active workspace selection uses a signed HttpOnly cookie and rechecks membership server-side. Tenant provisioning and user invitation remain disabled until their controlled workflow is implemented. The auth schema must pass the Better Auth schema check before sign-in is used. Do not enter real resident data.
 
 ### Security implementation status
 
