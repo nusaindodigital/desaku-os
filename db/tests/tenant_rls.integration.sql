@@ -18,6 +18,20 @@ INSERT INTO audit_events (tenant_id, actor_user_id, action, object_type, outcome
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'synthetic-user-a', 'test.seed', 'test', 'success'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'synthetic-user-b', 'test.seed', 'test', 'success');
 
+INSERT INTO village_profiles
+  (tenant_id, official_name, display_name, province_name, regency_name, district_name)
+VALUES
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Desa Uji A', 'Desa Uji A', 'Jawa Timur', 'Kabupaten Uji', 'Kecamatan Uji'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Desa Uji B', 'Desa Uji B', 'Jawa Timur', 'Kabupaten Uji', 'Kecamatan Uji');
+
+INSERT INTO territories (tenant_id, code, name, territory_type) VALUES
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'A', 'Desa Uji A', 'village'),
+('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'B', 'Desa Uji B', 'village');
+
+INSERT INTO government_units (tenant_id, code, name, unit_type) VALUES
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PEMDES', 'Pemerintah Desa Uji A', 'village_government'),
+('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PEMDES', 'Pemerintah Desa Uji B', 'village_government');
+
 SET LOCAL ROLE desaku_app;
 
 DO $test$
@@ -41,6 +55,12 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % memberships', n; END IF;
   SELECT count(*) INTO n FROM tenants;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % tenants', n; END IF;
+  SELECT count(*) INTO n FROM village_profiles;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % village profiles', n; END IF;
+  SELECT count(*) INTO n FROM territories;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % territories', n; END IF;
+  SELECT count(*) INTO n FROM government_units;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % government units', n; END IF;
 END
 $test$;
 
@@ -69,6 +89,12 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 role, got %', n; END IF;
   SELECT count(*) INTO n FROM audit_events;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 audit event, got %', n; END IF;
+  SELECT count(*) INTO n FROM village_profiles;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 village profile, got %', n; END IF;
+  SELECT count(*) INTO n FROM territories;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 root territory, got %', n; END IF;
+  SELECT count(*) INTO n FROM government_units;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 government unit, got %', n; END IF;
 END
 $test$;
 
@@ -79,6 +105,14 @@ BEGIN
     INSERT INTO audit_events (tenant_id, actor_user_id, action, object_type, outcome)
     VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'synthetic-user-a', 'test.cross_tenant', 'test', 'success');
     RAISE EXCEPTION 'FAIL: cross-tenant insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    INSERT INTO village_profiles
+      (tenant_id, official_name, display_name, province_name, regency_name, district_name)
+    VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Unauthorized', 'Unauthorized', 'Jawa Timur', 'Kabupaten Uji', 'Kecamatan Uji');
+    RAISE EXCEPTION 'FAIL: cross-tenant village profile insert unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
