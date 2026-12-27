@@ -24,7 +24,13 @@ export async function withTenantTransaction<T>(
     await client.query("COMMIT");
     return result;
   } catch (error) {
-    await client.query("ROLLBACK");
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      // Preserve the original failure; the pool will discard an unusable client.
+      client.release(true);
+      throw error;
+    }
     throw error;
   } finally {
     client.release();
