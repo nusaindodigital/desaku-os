@@ -70,6 +70,7 @@ Apply reviewed migrations in this order:
 6. `0006_village_core.sql`
 7. `0007_territory_hierarchy_integrity.sql`
 8. `0008_government_organization_integrity.sql`
+9. `0009_document_archive_foundation.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -129,3 +130,10 @@ Migration `0008_government_organization_integrity.sql` adds database-enforced sa
 - Active assignments for the same office code within the same unit cannot have overlapping effective dates, including concurrent writes.
 
 The migration intentionally does not prescribe a statutory organization chart, position list, term length or appointment authority. Those must be validated against current national and local regulations and the village's approved legal documents before real office-holder data is entered. Assignment history is retained; do not overwrite ended appointments.
+
+
+## Document archive foundation (migration 0009)
+
+The initial archive data model separates document metadata from immutable file-version metadata. Each version records a tenant-scoped opaque storage key, filename, MIME type, byte size, SHA-256 checksum and malware-scan state. Documents carry a classification and controlled review status. Official assignments can reference an evidence document through a tenant-safe composite foreign key.
+
+This migration does not implement binary upload, object storage, virus scanning or document verification UI. A document must not be treated as verified merely because metadata exists. The storage adapter must enforce private access, opaque keys, checksum validation, size/type allowlists, malware scanning and immutable versioning before pilot use.
