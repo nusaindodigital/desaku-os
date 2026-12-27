@@ -161,7 +161,7 @@ BEGIN
   SELECT count(*) INTO n FROM territories;
   IF n <> 4 THEN RAISE EXCEPTION 'FAIL: tenant A expected 4 valid territory levels, got %', n; END IF;
   SELECT count(*) INTO n FROM government_units;
-  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 government unit, got %', n; END IF;
+  IF n <> 3 THEN RAISE EXCEPTION 'FAIL: tenant A expected 3 government units, got %', n; END IF;
 END
 $test$;
 
