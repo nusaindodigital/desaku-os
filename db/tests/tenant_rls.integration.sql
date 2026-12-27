@@ -103,6 +103,15 @@ BEGIN
   END;
   BEGIN
     INSERT INTO official_assignments
+      (tenant_id, government_unit_id, office_code, office_name, valid_from, status)
+    VALUES
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa',
+       'SEKDES-NAMELESS', 'Sekretaris Desa', CURRENT_DATE, 'active');
+    RAISE EXCEPTION 'FAIL: active appointment without holder unexpectedly succeeded';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO official_assignments
       (tenant_id, government_unit_id, office_code, office_name, holder_display_name, valid_from, valid_to, status)
     VALUES
       ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-2001-4aaa-8aaa-aaaaaaaaaaaa',
