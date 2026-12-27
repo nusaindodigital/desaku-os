@@ -22,6 +22,15 @@ VALUES
 
 SET LOCAL ROLE desaku_app;
 
+-- The runtime role must not enumerate the global tenant directory.
+DO $
+BEGIN
+  IF has_table_privilege(current_user, 'tenants', 'SELECT') THEN
+    RAISE EXCEPTION 'FAIL: runtime role can read the global tenant directory';
+  END IF;
+END
+$;
+
 -- Missing tenant context must not expose tenant-owned rows.
 DO $$
 DECLARE n integer;
