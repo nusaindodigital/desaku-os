@@ -1,5 +1,5 @@
 "use client";
-import { useCallback,useEffect,useMemo,useState } from "react";
+import { useEffect,useMemo,useState } from "react";
 import type { FormEvent } from "react";
 type Kind="village"|"dusun"|"rw"|"rt";
 type Node={id:string;parentId:string|null;code:string|null;name:string;territoryType:Kind;isActive:boolean;sortOrder:number};
@@ -7,8 +7,8 @@ const labels:Record<Kind,string>={village:"Desa",dusun:"Dusun",rw:"RW",rt:"RT"};
 const parents:Record<Kind,Kind|null>={village:null,dusun:"village",rw:"dusun",rt:"rw"};
 export function TerritoryManager(){
  const [items,setItems]=useState<Node[]>([]),[kind,setKind]=useState<Kind>("village"),[parentId,setParentId]=useState(""),[name,setName]=useState(""),[code,setCode]=useState(""),[editing,setEditing]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
- const load=useCallback(async()=>{setError("");try{const r=await fetch("/api/v1/territories",{cache:"no-store"}),b=await r.json();if(!r.ok)throw new Error(b.error==="forbidden"?"Akun belum memiliki izin melihat data wilayah.":"Data wilayah gagal dimuat.");setItems(b.data as Node[])}catch(e){setError(e instanceof Error?e.message:"Terjadi kesalahan.")}},[]);
- useEffect(()=>{void load()},[load]);
+ async function load(){setError("");try{const r=await fetch("/api/v1/territories",{cache:"no-store"}),b=await r.json();if(!r.ok)throw new Error(b.error==="forbidden"?"Akun belum memiliki izin melihat data wilayah.":"Data wilayah gagal dimuat.");setItems(b.data as Node[])}catch(e){setError(e instanceof Error?e.message:"Terjadi kesalahan.")}}
+ useEffect(()=>{let alive=true;void (async()=>{try{const r=await fetch("/api/v1/territories",{cache:"no-store"}),b=await r.json();if(!r.ok)throw new Error(b.error==="forbidden"?"Akun belum memiliki izin melihat data wilayah.":"Data wilayah gagal dimuat.");if(alive)setItems(b.data as Node[])}catch(e){if(alive)setError(e instanceof Error?e.message:"Terjadi kesalahan.")}})();return()=>{alive=false}},[]);
  const active=useMemo(()=>items.filter(x=>x.isActive),[items]);
  const options=useMemo(()=>active.filter(x=>x.territoryType===parents[kind]),[active,kind]);
  const depth=(node:Node)=>{let d=0,p=node.parentId,guard=0;while(p&&guard++<4){const found=items.find(x=>x.id===p);if(!found)break;d++;p=found.parentId}return d};
