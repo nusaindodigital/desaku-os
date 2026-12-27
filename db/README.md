@@ -71,6 +71,7 @@ Apply reviewed migrations in this order:
 7. `0007_territory_hierarchy_integrity.sql`
 8. `0008_government_organization_integrity.sql`
 9. `0009_document_archive_foundation.sql`
+10. `0010_official_assignment_activation_guard.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -137,3 +138,6 @@ The migration intentionally does not prescribe a statutory organization chart, p
 The initial archive data model separates document metadata from immutable file-version metadata. Each version records a tenant-scoped opaque storage key, filename, MIME type, byte size, SHA-256 checksum and malware-scan state. Documents carry a classification and controlled review status. Official assignments can reference an evidence document through a tenant-safe composite foreign key.
 
 This migration does not implement binary upload, object storage, virus scanning or document verification UI. A document must not be treated as verified merely because metadata exists. The storage adapter must enforce private access, opaque keys, checksum validation, size/type allowlists, malware scanning and immutable versioning before pilot use.
+
+
+Migration `0010_official_assignment_activation_guard.sql` prevents an assignment from being marked active without a named office holder. Activation through the API additionally requires a verified appointment document with at least one clean-scanned version and the separate `official_assignments.verify` permission. Planned assignments cannot be treated as appointments.
