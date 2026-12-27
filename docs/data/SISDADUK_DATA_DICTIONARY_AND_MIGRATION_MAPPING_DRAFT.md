@@ -175,3 +175,22 @@ The immediate blocker is **physical Access schema extraction**. Static SQL strin
 The safest next evidence is a schema-only export from a read-only copy of `sisdaduk301.db`. It should contain metadata only—not resident rows, NIK, KK, names, addresses, passwords or serial/license values. Once that is available, this draft can be upgraded into a field-level mapping specification.
 
 **Conclusion:** DESAKU OS will preserve the useful population and household workflows evidenced in SISDADUK while adopting a safer, clearer, auditable data model. No production migration should begin until the physical schema and field mappings are verified.
+
+
+## 11. New E2 evidence — Word template bindings
+
+A separate static review of bundled DOCX templates found human-readable label/token pairings. See [SISDADUK Word Template Binding Findings](../research/SISDADUK_WORD_TEMPLATE_BINDING_FINDINGS.md).
+
+Candidate mappings observed:
+- `[c.e]` → full name.
+- `[c.m]` → place of birth.
+- `[c.n]` → date of birth.
+- `[c.p]` → sex.
+- `[c.q]` → religion.
+- `[c.s]` → occupation.
+- `[c.j]` → address.
+- `[c.k]` / `[c.l]` → RT / RW.
+- `[b.e]` / `[b.f]` / `[b.g]` → village / subdistrict / regency profile values.
+
+These are template token bindings, not verified Access column mappings. The token resolver must be traced before any source-field mapping is approved. Some regional example DOCX files contain populated personal data; their values were excluded from the research report.
+
