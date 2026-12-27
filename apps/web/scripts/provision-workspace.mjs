@@ -79,6 +79,9 @@ try {
     ["official_assignments.manage", "Mengelola riwayat jabatan dan penugasan pejabat"],
     ["official_assignments.verify", "Memverifikasi dokumen pengangkatan dan mengaktifkan penugasan"],
     ["archives.read", "Melihat metadata arsip sesuai klasifikasi akses"],
+    ["institutions.read", "Melihat profil dan masa keanggotaan lembaga desa sesuai kewenangan"],
+    ["institutions.manage", "Mengelola profil dan masa keanggotaan lembaga desa"],
+    ["institutions.verify", "Memverifikasi bukti pengangkatan anggota lembaga desa"],
     ["population.read", "Melihat data administrasi penduduk sesuai otorisasi"],
     ["population.manage", "Mengelola administrasi penduduk sesuai otorisasi"],
     ["services.read", "Melihat permohonan pelayanan"],
@@ -91,7 +94,6 @@ try {
     ["planning.manage", "Mengelola dokumen perencanaan desa"],
     ["assets.read", "Melihat inventaris aset desa"],
     ["assets.manage", "Mengelola inventaris aset desa"],
-    ["archives.read", "Melihat arsip sesuai klasifikasi akses"],
     ["archives.manage", "Mengelola arsip sesuai kewenangan"],
     ["reports.read", "Melihat laporan non-keuangan"],
   ];
@@ -107,15 +109,15 @@ try {
     {
       code: "workspace_admin",
       label: "Administrator Workspace",
-      grants: ["workspace.read", "workspace.manage", "users.read", "users.manage", "audit.read", "village_profile.read", "village_profile.manage", "territories.read", "territories.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "archives.read"],
+      grants: ["workspace.read", "workspace.manage", "users.read", "users.manage", "audit.read", "village_profile.read", "village_profile.manage", "territories.read", "territories.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "archives.read", "institutions.read", "institutions.manage", "institutions.verify"],
     },
     { code: "kepala_desa", label: "Kepala Desa", grants: ["workspace.read", "village_profile.read", "population.read", "services.read", "correspondence.read", "governance.read", "governance.manage", "territories.read", "territories.manage", "planning.read", "planning.manage", "assets.read", "archives.read", "reports.read"] },
-    { code: "sekretaris_desa", label: "Sekretaris Desa", grants: ["workspace.read", "users.read", "village_profile.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "governance.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "planning.read", "planning.manage", "assets.read", "archives.read", "archives.manage", "reports.read"] },
+    { code: "sekretaris_desa", label: "Sekretaris Desa", grants: ["workspace.read", "users.read", "village_profile.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "governance.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "planning.read", "planning.manage", "assets.read", "archives.read", "archives.manage", "institutions.read", "institutions.manage", "institutions.verify", "reports.read"] },
     { code: "operator_penduduk", label: "Operator Administrasi Penduduk", grants: ["population.read", "population.manage"] },
     { code: "operator_pelayanan", label: "Operator Pelayanan", grants: ["population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage"] },
     { code: "kasi_kaur", label: "Kasi / Kaur", grants: ["workspace.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "planning.read", "planning.manage", "assets.read", "assets.manage", "archives.read", "reports.read"] },
     { code: "pengelola_arsip", label: "Pengelola Arsip", grants: ["archives.read", "archives.manage", "correspondence.read"] },
-    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read"] },
+    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read", "institutions.read"] },
   ];
 
   for (const role of roles) {
