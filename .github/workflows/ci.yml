@@ -58,6 +58,7 @@ jobs:
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0002_runtime_role_grants.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0003_auth_schema.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0005_membership_discovery_rls.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0006_village_core.sql
       - name: Test tenant isolation policies
         env:
           PGPASSWORD: postgres
