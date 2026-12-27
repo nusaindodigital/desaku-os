@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/server/auth/session";
+import { getActiveWorkspace } from "@/server/tenants/active-workspace";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const navigation = [
   ["⌂", "Beranda"], ["▣", "Pelayanan"], ["♙", "Penduduk"], ["▥", "Pemerintahan"],
@@ -23,18 +25,20 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const current = await getCurrentSession();
   if (!current) redirect("/login");
+  const workspace = await getActiveWorkspace();
+  if (!workspace) redirect("/workspaces");
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark">D</div><div><div className="brand-name">DESAKU OS</div><div className="brand-sub">Urusan Desa, Lebih Mudah</div></div></div>
         <div><div className="nav-label">Workspace</div><nav className="nav">{navigation.map(([icon, label], index) => <a className={index === 0 ? "active" : ""} href="#" key={label}><span className="nav-icon">{icon}</span>{label}</a>)}</nav></div>
-        <div className="sidebar-foot">PILOT WORKSPACE<br/><strong>Desa Hendrosari</strong><br/>Menganti · Gresik · Jawa Timur<br/><br/>DESAKU OS · Fondasi v0.2</div>
+        <div className="sidebar-foot">PILOT WORKSPACE<br/><strong>{workspace.name}</strong><br/>Menganti · Gresik · Jawa Timur<br/><br/>DESAKU OS · Fondasi v0.2</div>
       </aside>
       <main className="main">
-        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{current.user.name}</span><form action="/api/auth/sign-out" method="post"><button className="signout-button" type="submit">Keluar</button></form><div className="avatar">{current.user.name.slice(0, 2).toUpperCase()}</div></div></header>
+        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{current.user.name}</span><SignOutButton /><div className="avatar">{current.user.name.slice(0, 2).toUpperCase()}</div></div></header>
         <section className="content">
-          <div className="welcome"><div><div className="eyebrow">Sistem Informasi Pemerintahan Desa</div><h1>Selamat datang di DESAKU OS</h1><p className="subtitle">Satu ruang kerja untuk pelayanan, administrasi, dan tata kelola desa.</p></div><div className="date-pill">Pilot · Desa Hendrosari</div></div>
+          <div className="welcome"><div><div className="eyebrow">Sistem Informasi Pemerintahan Desa</div><h1>Selamat datang di DESAKU OS</h1><p className="subtitle">Satu ruang kerja untuk pelayanan, administrasi, dan tata kelola desa.</p></div><div className="date-pill">Workspace aktif · {workspace.name}</div></div>
           <div className="stats">
             <div className="stat"><div className="stat-label">Modul dalam rancangan</div><div className="stat-value">20</div><div className="stat-note">Cakupan produk menyeluruh</div></div>
             <div className="stat"><div className="stat-label">Kelompok pengembangan</div><div className="stat-value">4</div><div className="stat-note">Foundation hingga Intelligence</div></div>
