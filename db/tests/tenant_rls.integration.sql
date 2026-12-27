@@ -32,6 +32,25 @@ INSERT INTO government_units (tenant_id, code, name, unit_type) VALUES
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PEMDES', 'Pemerintah Desa Uji A', 'village_government'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PEMDES', 'Pemerintah Desa Uji B', 'village_government');
 
+-- Synthetic archive metadata proves tenant isolation without uploading real files.
+INSERT INTO documents
+  (id,tenant_id,document_type,title,classification,status,created_by_user_id)
+VALUES
+  ('aaaaaaaa-3001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+   'appointment_decree','Dokumen Pengangkatan Uji A','restricted','draft','synthetic-user-a'),
+  ('bbbbbbbb-3001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+   'appointment_decree','Dokumen Pengangkatan Uji B','restricted','draft','synthetic-user-b');
+
+INSERT INTO document_versions
+  (tenant_id,document_id,version_number,storage_key,original_filename,mime_type,byte_size,sha256_hex,uploaded_by_user_id)
+VALUES
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-3001-4aaa-8aaa-aaaaaaaaaaaa',1,
+   'synthetic/test-a/version-1','appointment-a.pdf','application/pdf',128,
+   repeat('a',64),'synthetic-user-a'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-3001-4bbb-8bbb-bbbbbbbbbbbb',1,
+   'synthetic/test-b/version-1','appointment-b.pdf','application/pdf',128,
+   repeat('b',64),'synthetic-user-b');
+
 -- Verify the database-enforced territory chain with synthetic tenant A rows.
 INSERT INTO territories (id, tenant_id, parent_id, code, name, territory_type) VALUES
 ('aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', (SELECT id FROM territories WHERE tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND territory_type = 'village'), 'D1', 'Dusun Uji', 'dusun'),
