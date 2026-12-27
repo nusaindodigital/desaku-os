@@ -12,13 +12,13 @@ The container is exposed on host port `5433` to avoid colliding with a developer
 
 ## Initial migration
 
-Apply `migrations/0001_platform_tenant_security.sql` with a dedicated migration/owner credential:
+Apply migrations 0001 and 0002 with a dedicated migration/owner credential (the local Compose bootstrap user is privileged and for development only):
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql
+psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql\npsql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0002_runtime_role_grants.sql
 ```
 
-Do not run application queries using the migration owner. Before any application data is added, create a separate runtime role with only required table/sequence privileges and without superuser, table ownership or `BYPASSRLS`.
+Do not run application queries using the migration owner. The migration owner needs narrowly controlled migration privileges (including the ability to administer RLS-protected schema changes). The application runtime must use a separate login that is a member of the non-login `desaku_app` group and is not a superuser, table owner or `BYPASSRLS` role.\n\nCreate a local runtime login with a unique local-only password after migrations 0001 and 0002:\n\n```bash\npsql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -v runtime_password="$DESAKU_LOCAL_RUNTIME_PASSWORD" -f db/local/create-runtime-login.sql\n```\n\nSet `DATABASE_URL` to this restricted runtime login. Never point the web application at `MIGRATION_DATABASE_URL`.
 
 ## Tenant context contract
 
