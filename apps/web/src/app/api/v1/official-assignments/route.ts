@@ -50,9 +50,9 @@ export async function POST(req:NextRequest){
  const holder=typeof b.holderDisplayName==="string"?b.holderDisplayName.trim():"";
  const from=typeof b.validFrom==="string"?b.validFrom:"";
  const to=b.validTo===null||b.validTo===""?null:typeof b.validTo==="string"?b.validTo:"INVALID";
- const status=b.status;
+ const status=b.status;\n const sourceDocumentId=b.sourceDocumentId===null||b.sourceDocumentId===""?null:typeof b.sourceDocumentId==="string"?b.sourceDocumentId:"INVALID";
  const date=/^\d{4}-\d{2}-\d{2}$/;
- if(!UUID.test(unit)||code.length<1||code.length>40||office.length<2||office.length>160||holder.length>160||!date.test(from)||(to!==null&&(typeof to!=="string"||!date.test(to)))||status!=="planned")return NextResponse.json({error:"invalid_fields"},{status:400});
+ if(!UUID.test(unit)||code.length<1||code.length>40||office.length<2||office.length>160||holder.length>160||!date.test(from)||(to!==null&&(typeof to!=="string"||!date.test(to)))||status!=="planned"||(sourceDocumentId!==null&&(typeof sourceDocumentId!=="string"||!UUID.test(sourceDocumentId))))return NextResponse.json({error:"invalid_fields"},{status:400});
  try{
   const result=await authorized(c.session.user.id,c.workspace.id,c.permission,async client=>{
    const unitRow=await client.query("SELECT 1 FROM government_units WHERE tenant_id=$1 AND id=$2 AND is_active=true",[c.workspace.id,unit]);
@@ -62,7 +62,7 @@ export async function POST(req:NextRequest){
     VALUES($1,$2,$3,$4,$5,$6::date,$7::date,$8)
     RETURNING id,government_unit_id AS "governmentUnitId",office_code AS "officeCode",office_name AS "officeName",
     holder_display_name AS "holderDisplayName",valid_from AS "validFrom",valid_to AS "validTo",status`,
-    [c.workspace.id,unit,code,office,holder||null,from,to,status]);
+    [c.workspace.id,unit,code,office,holder||null,from,to,status,sourceDocumentId]);
    await client.query(`INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
     VALUES($1,$2,'official_assignment.create','official_assignment',$3,'success','Office assignment record created')`,[c.workspace.id,c.session.user.id,q.rows[0].id]);
    return q.rows[0];
@@ -83,7 +83,19 @@ export async function PATCH(req:NextRequest){
  const id=typeof b.id==="string"?b.id:"",status=b.status;
  if(!UUID.test(id)||!["ended","revoked"].includes(String(status)))return NextResponse.json({error:"invalid_transition"},{status:400});
  try{
-  const result=await authorized(c.session.user.id,c.workspace.id,c.permission,async client=>{
+  const permission=status==="active"?"official_assignments.verify":c.permission;
+  const result=await authorized(c.session.user.id,c.workspace.id,permission,async client=>{
+   if(status==="active"){
+    const evidence=await client.query(`SELECT d.id FROM documents d
+      JOIN document_versions v ON v.tenant_id=d.tenant_id AND v.document_id=d.id
+      WHERE d.tenant_id=$1 AND d.id=$2 AND d.status='verified'
+        AND d.document_type IN ('appointment_decree','appointment_letter','appointment_document')
+        AND v.scan_status='clean' LIMIT 1`,[c.workspace.id,sourceDocumentId]);
+    if(!evidence.rowCount)return{evidenceRequired:true};
+    const updateEvidence=await client.query(`UPDATE official_assignments SET source_document_id=$3
+      WHERE tenant_id=$1 AND id=$2 AND status='planned' RETURNING id`,[c.workspace.id,id,sourceDocumentId]);
+    if(!updateEvidence.rowCount)return{notFound:true};
+   }
    const q=await client.query(`UPDATE official_assignments SET status=$3,valid_to=CASE WHEN $3='ended' AND valid_to IS NULL THEN CURRENT_DATE ELSE valid_to END,updated_at=now()
     WHERE tenant_id=$1 AND id=$2 AND status IN ('planned','active')
     RETURNING id,status,valid_to AS "validTo"`,[c.workspace.id,id,status]);
