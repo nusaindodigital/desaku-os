@@ -100,20 +100,33 @@ CREATE TABLE official_assignments (
 CREATE INDEX official_assignments_tenant_unit_dates_idx
   ON official_assignments(tenant_id, government_unit_id, valid_from, valid_to);
 
-DO $policy$
-DECLARE table_name text;
-BEGIN
-  FOREACH table_name IN ARRAY ARRAY['village_profiles', 'territories', 'government_units', 'official_assignments']
-  LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', table_name);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', table_name);
-    EXECUTE format(
-      'CREATE POLICY %I ON %I USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid)',
-      table_name || '_tenant_isolation', table_name
-    );
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO desaku_app', table_name);
-  END LOOP;
-END
-$policy$;
+ALTER TABLE village_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE village_profiles FORCE ROW LEVEL SECURITY;
+CREATE POLICY village_profiles_tenant_isolation ON village_profiles
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON village_profiles TO desaku_app;
+
+ALTER TABLE territories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE territories FORCE ROW LEVEL SECURITY;
+CREATE POLICY territories_tenant_isolation ON territories
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON territories TO desaku_app;
+
+ALTER TABLE government_units ENABLE ROW LEVEL SECURITY;
+ALTER TABLE government_units FORCE ROW LEVEL SECURITY;
+CREATE POLICY government_units_tenant_isolation ON government_units
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON government_units TO desaku_app;
+
+ALTER TABLE official_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE official_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY official_assignments_tenant_isolation ON official_assignments
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON official_assignments TO desaku_app;
+
 
 COMMIT;
