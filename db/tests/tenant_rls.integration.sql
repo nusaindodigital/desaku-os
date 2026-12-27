@@ -147,6 +147,10 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % territories', n; END IF;
   SELECT count(*) INTO n FROM government_units;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % government units', n; END IF;
+  SELECT count(*) INTO n FROM documents;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % documents', n; END IF;
+  SELECT count(*) INTO n FROM document_versions;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % document versions', n; END IF;
 END
 $test$;
 
@@ -181,6 +185,10 @@ BEGIN
   IF n <> 4 THEN RAISE EXCEPTION 'FAIL: tenant A expected 4 valid territory levels, got %', n; END IF;
   SELECT count(*) INTO n FROM government_units;
   IF n <> 3 THEN RAISE EXCEPTION 'FAIL: tenant A expected 3 government units, got %', n; END IF;
+  SELECT count(*) INTO n FROM documents;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 archive document, got %', n; END IF;
+  SELECT count(*) INTO n FROM document_versions;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 archive version, got %', n; END IF;
 END
 $test$;
 
