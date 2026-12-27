@@ -69,6 +69,7 @@ Apply reviewed migrations in this order:
 5. `0005_membership_discovery_rls.sql`
 6. `0006_village_core.sql`
 7. `0007_territory_hierarchy_integrity.sql`
+8. `0008_government_organization_integrity.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -118,3 +119,13 @@ Do not populate official codes, boundaries, office holders or legal-document ref
 Migration `0007_territory_hierarchy_integrity.sql` enforces the territory parent chain in PostgreSQL, not only in the UI: a village is a root, dusun belongs to a village, RW belongs to a dusun, and RT belongs to an RW. It also limits each tenant to one village root and rejects parent-type violations and hierarchy cycles. The trigger executes with the caller's database privileges and does not bypass RLS.
 
 The constraint is structural; it does not validate official boundary codes or prove that the entered territory names match government records.
+
+
+## Government organization integrity (migration 0008)
+
+Migration `0008_government_organization_integrity.sql` adds database-enforced safeguards for the organization module:
+- One root `village_government` unit per tenant; non-root units require an active parent.
+- Organization parent cycles are rejected. Institutions cannot contain child units.
+- Active assignments for the same office code within the same unit cannot have overlapping effective dates, including concurrent writes.
+
+The migration intentionally does not prescribe a statutory organization chart, position list, term length or appointment authority. Those must be validated against current national and local regulations and the village's approved legal documents before real office-holder data is entered. Assignment history is retained; do not overwrite ended appointments.
