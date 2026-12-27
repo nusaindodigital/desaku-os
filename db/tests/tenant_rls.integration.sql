@@ -31,14 +31,30 @@ BEGIN
 END
 $;
 
--- Missing tenant context must not expose tenant-owned rows.
-DO $$
+-- Missing user and tenant contexts must not expose tenant-owned rows.
+DO $
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM tenant_memberships;
-  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing tenant context exposed % memberships', n; END IF;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % memberships', n; END IF;
+  SELECT count(*) INTO n FROM tenants;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % tenants', n; END IF;
 END
-$$;
+$;
+
+-- Membership discovery is limited to the authenticated user's active memberships.
+SELECT set_config('app.user_id', 'synthetic-user-a', true);
+DO $
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM tenant_memberships;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: user A expected 1 membership, got %', n; END IF;
+  SELECT count(*) INTO n FROM tenants;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: user A expected 1 visible tenant, got %', n; END IF;
+  SELECT count(*) INTO n FROM tenants WHERE id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: user A can discover tenant B'; END IF;
+END
+$;
 
 SELECT set_config('app.tenant_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
 
