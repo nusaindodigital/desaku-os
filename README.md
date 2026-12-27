@@ -19,10 +19,12 @@ The repository currently contains research, requirements, data-model drafts, sec
 2. [Full Product Scope and Module Blueprint](docs/product/FULL_PRODUCT_SCOPE_AND_MODULE_BLUEPRINT.md)
 3. [Module Requirements Matrix — 20 modules](docs/product/MODULE_REQUIREMENTS_MATRIX.md)
 4. [Multi-Tenant Security and RLS Blueprint](docs/security/MULTITENANT_SECURITY_AND_RLS_BLUEPRINT.md)
-5. [Research Register](docs/RESEARCH_REGISTER.md)
-6. [Preliminary Regulatory Mapping](docs/legal/PRELIMINARY_REGULATORY_MAPPING.md)
-7. [Canonical Data Model Draft](docs/data/CANONICAL_DATA_MODEL_DRAFT.md)
-8. [Initial ERD and Relationship Rules](docs/data/INITIAL_ERD_AND_RELATIONSHIP_RULES.md)
+5. [Target Technical Architecture](docs/architecture/TARGET_TECHNICAL_ARCHITECTURE.md)
+6. [Architecture Decision Records](docs/architecture/ARCHITECTURE_DECISION_RECORDS.md)
+7. [Research Register](docs/RESEARCH_REGISTER.md)
+8. [Preliminary Regulatory Mapping](docs/legal/PRELIMINARY_REGULATORY_MAPPING.md)
+9. [Canonical Data Model Draft](docs/data/CANONICAL_DATA_MODEL_DRAFT.md)
+10. [Initial ERD and Relationship Rules](docs/data/INITIAL_ERD_AND_RELATIONSHIP_RULES.md)
 
 ## Product scope at a glance
 
