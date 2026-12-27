@@ -13,6 +13,7 @@ Determine whether the Word template expressions observed in the Hendrosari DOCX 
 - Static strings from `Sisdaduk.exe` and supporting assemblies, including `huda.web.id_v.01.dll`, `layanankilat.core.dll`, `layanankilat.data.dll`, `sisdaduk.penduduk.dll`, and `sisdaduk.report.dll`.
 - Previously inspected DOCX package XML and visible adjacent labels in the Hendrosari templates.
 - Previously recovered SQL string fragments in the executable.
+- A second targeted Unicode-string scan across all available assemblies, including the main executable, searching for template, DOCX, Word, replacement, regex, field, and document-generation terms.
 
 ## Findings
 
@@ -20,7 +21,9 @@ Determine whether the Word template expressions observed in the Hendrosari DOCX 
 2. The inspected string output did not reveal a definitive resolver routine, token grammar, object-to-token dictionary, or a mapping from expressions such as `[c.e]` to named database fields.
 3. The DOCX labels provide evidence of the *intended meaning in those specific templates* for several expressions, but they do not establish the source object, database column, transformation rules, null handling, formatting, or whether the token is resolved by the main executable or a helper library.
 4. SQL fragments previously recovered from the executable show a 41-column positional insert/select pattern for `penduduk`. They do not establish that token group `c` maps to that table, nor which ordinal/column a token suffix represents.
-5. The physical Access table catalog, column definitions, indexes, and relationships are still unavailable. The read-only schema exporter has been committed but has not yet been run against a copy of the database on a Windows machine with the Microsoft ACE OLEDB provider.
+5. A targeted string scan of the main executable found explicit template paths for `\\template\\umum.docx` and `\\template\\p01.docx` through `p04.docx`, as well as regional template paths. This confirms that the executable references these DOCX templates; it does not expose the code path that loads and populates them.
+6. The same targeted scan did not surface a clear token grammar or a resolver method name in the available assemblies. A string scan cannot inspect all managed method logic, so this is an absence of string-level evidence, not proof that a resolver is absent.
+7. The physical Access table catalog, column definitions, indexes, and relationships are still unavailable. The read-only schema exporter has been committed but has not yet been run against a copy of the database on a Windows machine with the Microsoft ACE OLEDB provider.
 
 ## Confidence and limitations
 
@@ -28,7 +31,7 @@ Determine whether the Word template expressions observed in the Hendrosari DOCX 
 |---|---|---|
 | Do the Hendrosari DOCX templates contain bracket-style expressions? | Yes, confirmed by static DOCX XML inspection. | High |
 | Do adjacent labels support meanings for selected expressions? | Yes, for the specific template occurrences documented in the template-binding findings. | Medium–high |
-| Is the token resolver located in a specific assembly? | Not established. | Low |
+| Does the main executable reference the Hendrosari DOCX template paths? | Yes, paths for `umum.docx` and `p01.docx`–`p04.docx` appear in its static strings. | High |\n| Is the token resolver located in a specific assembly? | Not established by the available string-level inspection. | Low |
 | Does `[c.*]` map directly to physical `penduduk` columns? | Not established. | Low |
 | Are token suffixes stable database column identifiers? | Not established. | Low |
 | Has runtime document generation been tested? | No. | Not tested |
