@@ -13,7 +13,8 @@ $$;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO desaku_app;
 
-GRANT SELECT ON tenants TO desaku_app;
+-- Deliberately do not grant broad tenant-directory reads. A future tenant
+-- selector must resolve memberships through a narrowly scoped server-side flow.
 GRANT SELECT, INSERT, UPDATE ON tenant_memberships TO desaku_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON roles TO desaku_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON role_permissions TO desaku_app;
