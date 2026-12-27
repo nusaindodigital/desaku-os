@@ -52,7 +52,7 @@ export async function POST(req:NextRequest){
  const to=b.validTo===null||b.validTo===""?null:typeof b.validTo==="string"?b.validTo:"INVALID";
  const status=b.status;
  const date=/^\d{4}-\d{2}-\d{2}$/;
- if(!UUID.test(unit)||code.length<1||code.length>40||office.length<2||office.length>160||holder.length>160||!date.test(from)||(to!==null&&(typeof to!=="string"||!date.test(to)))||!["planned","active"].includes(String(status))||(status==="active"&&!holder))return NextResponse.json({error:"invalid_fields"},{status:400});
+ if(!UUID.test(unit)||code.length<1||code.length>40||office.length<2||office.length>160||holder.length>160||!date.test(from)||(to!==null&&(typeof to!=="string"||!date.test(to)))||status!=="planned")return NextResponse.json({error:"invalid_fields"},{status:400});
  try{
   const result=await authorized(c.session.user.id,c.workspace.id,c.permission,async client=>{
    const unitRow=await client.query("SELECT 1 FROM government_units WHERE tenant_id=$1 AND id=$2 AND is_active=true",[c.workspace.id,unit]);
