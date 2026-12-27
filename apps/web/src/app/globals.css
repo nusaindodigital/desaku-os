@@ -120,3 +120,30 @@ h1 { font-size:29px; letter-spacing:-.04em; margin:8px 0; }
 .profile-form button:disabled { opacity:.6; cursor:wait; }
 .profile-success { padding:10px 12px; margin:0; border-radius:9px; background:#e8f3ed; color:#176b4b; font-size:11px; }
 @media(max-width:600px) { .profile-form { padding:15px; } .profile-form-grid { grid-template-columns:1fr; } .profile-form-wide { grid-column:auto; } }
+
+
+.territory-layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:14px;margin-top:24px;align-items:start}
+.territory-form{display:grid;gap:13px;margin-top:16px}
+.territory-form label{display:grid;gap:7px;font-size:11px;font-weight:700}
+.territory-form input,.territory-form select{width:100%;min-width:0;border:1px solid #dfe8e2;border-radius:9px;padding:11px;color:var(--ink);background:#fff;font:13px "DM Sans",sans-serif}
+.territory-form input:focus,.territory-form select:focus{outline:none;border-color:#438668;box-shadow:0 0 0 3px #e8f3ed}
+.territory-actions,.territory-actions-inline{display:flex;gap:7px;flex-wrap:wrap}
+.territory-actions button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.territory-actions button:disabled{opacity:.55;cursor:wait}
+.territory-actions .secondary,.territory-heading .secondary,.territory-actions-inline .secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.territory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.territory-heading h2{margin:0}
+.territory-heading button,.territory-actions-inline button{border-radius:8px;padding:7px 9px;font-size:10px;cursor:pointer}
+.territory-actions-inline .danger{background:#fff5f5;border:1px solid #f0dada;color:#9a3333}
+.territory-list{display:grid;margin-top:14px}
+.territory-row{display:flex;align-items:center;gap:9px;padding:11px 0;border-top:1px solid var(--line);min-width:0}
+.territory-row.inactive{opacity:.55}
+.territory-indent{display:block;flex:0 0 auto}
+.territory-kind{flex:0 0 48px;color:var(--green);font-size:10px;font-weight:800}
+.territory-name{min-width:0;flex:1}
+.territory-name strong,.territory-name small{display:block;overflow-wrap:anywhere}
+.territory-name strong{font-size:11px}
+.territory-name small{color:var(--muted);font-size:9px;margin-top:4px}
+.territory-actions-inline{justify-content:flex-end}
+@media(max-width:850px){.territory-layout{grid-template-columns:1fr}}
+@media(max-width:520px){.territory-row{flex-wrap:wrap}.territory-actions-inline{width:100%;padding-left:56px}}
