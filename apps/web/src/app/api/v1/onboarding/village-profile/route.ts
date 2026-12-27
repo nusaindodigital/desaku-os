@@ -4,7 +4,7 @@ import { getDatabasePool } from "@/server/db/pool";
 import { withUserTenantTransaction } from "@/server/db/with-user-tenant-transaction";
 export const runtime="nodejs";
 type Input={tenantId:string;officialName:string;displayName:string;provinceName:string;regencyName:string;districtName:string;postalCode:string;officeAddress:string;officePhone:string;officeEmail:string;websiteUrl:string};
-function field(v:unknown,max:number,required=false):string|null{if(typeof v!=="string")return required?null:"";const s=v.trim();return s.length>max||(required&&s.length<2)?null:s}
+function field(v:unknown,max:number,required=false):string|null{if(typeof v!=="string")return required?null:"";const s=v.trim();return s.length>max||(required&&s.length<3)?null:s}
 function parse(v:unknown):Input|null{
  if(!v||typeof v!=="object")return null;const b=v as Record<string,unknown>;
  const tenantId=typeof b.tenantId==="string"?b.tenantId:"";if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId))return null;
