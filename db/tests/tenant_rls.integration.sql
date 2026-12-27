@@ -20,7 +20,9 @@ VALUES
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'synthetic-user-a', 'test.seed', 'test', 'success'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'synthetic-user-b', 'test.seed', 'test', 'success');
 
-SET LOCAL ROLE desaku_app;\n\nDO LANGUAGE plpgsql 'DECLARE is_super boolean; is_bypass boolean; BEGIN\n  SELECT rolsuper, rolbypassrls INTO is_super, is_bypass FROM pg_roles WHERE rolname = current_user;\n  IF is_super OR is_bypass THEN RAISE EXCEPTION ''FAIL: runtime role is privileged''; END IF;\nEND';
+SET LOCAL ROLE desaku_app;
+
+DO LANGUAGE plpgsql 'DECLARE is_super boolean; is_bypass boolean; BEGIN\n  SELECT rolsuper, rolbypassrls INTO is_super, is_bypass FROM pg_roles WHERE rolname = current_user;\n  IF is_super OR is_bypass THEN RAISE EXCEPTION ''FAIL: runtime role is privileged''; END IF;\nEND';
 
 -- Missing user and tenant contexts must not expose tenant-owned rows.
 DO LANGUAGE plpgsql 'DECLARE n integer;
