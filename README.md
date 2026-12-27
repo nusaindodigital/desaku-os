@@ -49,3 +49,36 @@ Delivery is phased to reduce risk and validate real workflows. Phasing does not 
 - Use least privilege, auditability, privacy-by-design and secure data lifecycle controls.
 - Keep decisions, assumptions, evidence gaps and acceptance criteria documented.
 - Do not publish legacy binaries, database files, credentials or personal data.
+
+
+## Application foundation
+
+The repository now includes the first executable web-application scaffold:
+
+- `apps/web`: Next.js App Router application, Bahasa Indonesia workspace shell and initial dashboard.
+- `apps/web/src/app/api/v1/health`: database readiness endpoint (returns degraded until `DATABASE_URL` is configured).
+- `db/migrations/0001_platform_tenant_security.sql`: initial tenant membership, role/permission and audit schema with tenant RLS policies.
+- `docker-compose.yml`: local PostgreSQL 17 development service.
+- `.env.example`: local environment template; never put real credentials in Git.
+
+### Local development
+
+Requirements: Node.js 20.9+ and pnpm 11.25.0.
+
+```bash
+pnpm install
+docker compose up -d postgres
+```
+
+Copy `.env.example` to `apps/web/.env.local` and keep local secrets out of Git. Apply the initial migration using a dedicated migration credential:
+
+```bash
+psql "postgresql://<migration-user>:<password>@localhost:5433/desaku_os" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql
+pnpm dev
+```
+
+Open `http://localhost:3000`. The dashboard is a UI scaffold only; authentication, tenant provisioning, runtime database grants, and operational module workflows are not yet enabled. Do not enter real resident data.
+
+### Security implementation status
+
+The first migration defines row-level security policies for tenant memberships, roles, role assignments and audit events. A production runtime role, transaction-scoped tenant context helper, membership-resolution flow, negative cross-tenant tests, and migration/rollback verification are still required before the database is safe for application use.
