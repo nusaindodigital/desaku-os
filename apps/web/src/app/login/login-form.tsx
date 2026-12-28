@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,15 +18,21 @@ export function LoginForm() {
     setError("");
     setBusy(true);
     try {
-      const result = await authClient.signIn.email({ email: email.trim(), password, rememberMe: true });
-      if (result.error) {
+      const supabase = createClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (authError) {
         setError("Email atau kata sandi tidak sesuai, atau akun belum diaktifkan.");
         return;
       }
-      router.replace("/");
+      const next = searchParams.get("next");
+      const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspaces";
+      router.replace(target);
       router.refresh();
     } catch {
-      setError("Belum dapat menghubungi layanan masuk. Periksa koneksi dan konfigurasi server.");
+      setError("Layanan masuk belum dapat dihubungi. Periksa koneksi dan konfigurasi server.");
     } finally {
       setBusy(false);
     }
@@ -47,12 +55,12 @@ export function LoginForm() {
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nama@contoh.go.id"/>
           <label htmlFor="password">Kata sandi</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Minimal 12 karakter"/>
+          <input id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Kata sandi akun"/>
           {error ? <div className="login-error" role="alert">{error}</div> : null}
           <div style={{ textAlign: "right", fontSize: 11 }}><Link href="/forgot-password">Lupa kata sandi?</Link></div>
           <button type="submit" disabled={busy}>{busy ? "Memeriksa akun..." : "Masuk"}</button>
         </form>
-        <div className="login-foot">Pendaftaran mandiri dinonaktifkan. Hubungi administrator untuk aktivasi akun.</div>
+        <div className="login-foot">Pendaftaran mandiri dinonaktifkan. Hubungi administrator untuk undangan dan aktivasi akun.</div>
       </section>
     </main>
   );
