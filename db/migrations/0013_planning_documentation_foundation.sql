@@ -23,7 +23,7 @@ CREATE TABLE planning_proposals (
  urgency text NOT NULL DEFAULT 'normal' CHECK (urgency IN ('low','normal','high','urgent')),
  status text NOT NULL DEFAULT 'received' CHECK (status IN ('received','under_review','eligible','deferred','rejected','prioritized','included','completed')),
  review_note text, created_by_user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
- UNIQUE (tenant_id,id),
+ UNIQUE (tenant_id,id), UNIQUE (tenant_id,id,cycle_id),
  FOREIGN KEY (tenant_id,cycle_id) REFERENCES planning_cycles(tenant_id,id) ON DELETE RESTRICT,
  FOREIGN KEY (tenant_id,source_decision_id) REFERENCES meeting_decisions(tenant_id,id) ON DELETE RESTRICT,
  FOREIGN KEY (tenant_id,territory_id) REFERENCES territories(tenant_id,id) ON DELETE RESTRICT,
@@ -39,7 +39,7 @@ CREATE TABLE planning_priorities (
  deliberated_at timestamptz, source_decision_id uuid, created_by_user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE (tenant_id,id), UNIQUE (tenant_id,cycle_id,priority_rank), UNIQUE (tenant_id,cycle_id,proposal_id),
  FOREIGN KEY (tenant_id,cycle_id) REFERENCES planning_cycles(tenant_id,id) ON DELETE RESTRICT,
- FOREIGN KEY (tenant_id,proposal_id) REFERENCES planning_proposals(tenant_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY (tenant_id,proposal_id,cycle_id) REFERENCES planning_proposals(tenant_id,id,cycle_id) ON DELETE RESTRICT,
  FOREIGN KEY (tenant_id,source_decision_id) REFERENCES meeting_decisions(tenant_id,id) ON DELETE RESTRICT,
  CHECK (priority_score IS NULL OR priority_score >= 0),
  CHECK (length(trim(rationale)) BETWEEN 3 AND 4000)
