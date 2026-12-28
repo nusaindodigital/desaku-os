@@ -10,8 +10,9 @@ export async function requestPasswordReset(formData: FormData) {
   }
   const supabase = await createClient();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: new URL("/auth/callback?next=/auth/update-password", appUrl).toString(),
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: new URL("/auth/callback", appUrl).toString(),
   });
+  if (error) redirect("/forgot-password?error=request_failed");
   redirect("/forgot-password?sent=1");
 }
