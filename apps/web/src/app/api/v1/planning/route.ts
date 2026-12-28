@@ -31,7 +31,8 @@ export async function GET(){
     WHERE p.tenant_id=$1 ORDER BY p.created_at DESC LIMIT 500`,[c.workspace.id]);
    const priorities=await client.query(`SELECT pr.id,pr.cycle_id AS "cycleId",pr.proposal_id AS "proposalId",pr.priority_rank AS "priorityRank",pr.priority_score AS "priorityScore",pr.rationale,pr.source_decision_id AS "sourceDecisionId"
     FROM planning_priorities pr WHERE pr.tenant_id=$1 ORDER BY pr.cycle_id,pr.priority_rank`,[c.workspace.id]);
-   return {cycles:cycles.rows,proposals:proposals.rows,priorities:priorities.rows};
+   const decisions=await client.query("SELECT d.id,d.decision_text AS \"decisionText\",m.title AS \"meetingTitle\",m.scheduled_at AS \"scheduledAt\" FROM meeting_decisions d JOIN governance_meetings m ON m.tenant_id=d.tenant_id AND m.id=d.meeting_id WHERE d.tenant_id=$1 AND m.confidentiality IN ('public','internal') ORDER BY m.scheduled_at DESC LIMIT 300",[c.workspace.id]);
+   return {cycles:cycles.rows,proposals:proposals.rows,priorities:priorities.rows,decisions:decisions.rows};
   });
   if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});
   return NextResponse.json({data:result});
