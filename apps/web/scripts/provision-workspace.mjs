@@ -3,7 +3,7 @@
  * One-time, operator-run workspace bootstrap.
  *
  * This script does NOT create credentials or users. It only attaches an already
- * provisioned, email-verified Better Auth identity to a new village workspace.
+ * provisioned, email-verified Supabase Auth identity to a new village workspace.
  * Run with a dedicated migration/owner DATABASE URL, never the web runtime URL.
  */
 import { Pool } from "pg";
@@ -27,8 +27,8 @@ if (!slug || !/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?$/.test(slug)) {
 if (!name || name.trim().length < 3 || name.trim().length > 160) {
   throw new Error("--name wajib diisi (3-160 karakter).");
 }
-if (!ownerUserId || ownerUserId.length > 128) {
-  throw new Error("--owner-user-id wajib berisi ID user Better Auth yang sudah diverifikasi.");
+if (!ownerUserId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ownerUserId)) {
+  throw new Error("--owner-user-id wajib berisi ID user Supabase Auth yang sudah diverifikasi.");
 }
 
 const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 5000 });
@@ -39,7 +39,7 @@ try {
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [slug]);
 
   const identity = await client.query(
-    'SELECT id FROM auth."user" WHERE id = $1 AND "emailVerified" = true FOR SHARE',
+    'SELECT id FROM auth.users WHERE id = $1::uuid AND email_confirmed_at IS NOT NULL AND deleted_at IS NULL FOR SHARE',
     [ownerUserId],
   );
   if (identity.rowCount !== 1) {
