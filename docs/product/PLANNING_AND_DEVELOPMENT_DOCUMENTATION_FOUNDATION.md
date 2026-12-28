@@ -1,6 +1,6 @@
 # Planning and Development Documentation — Foundation
 
-**Status:** Database foundation; API, interface, legal workflow and pilot validation are not yet complete.
+**Status:** Database foundation, permission-checked cycle/proposal/priority API, and initial planning interface implemented. Full legal workflow, record-level authorization, complete decision/meeting workflow integration, and pilot validation remain incomplete.
 
 ## Purpose
 Support village development planning records across RPJMDes and RKPDes cycles, including proposals, deliberation decisions, priorities and traceable source records. This is a planning-documentation module, not an APBDes accounting module.
@@ -23,9 +23,16 @@ Support village development planning records across RPJMDes and RKPDes cycles, i
 - A proposal or priority is not a budget allocation, funding commitment or proof of expenditure.
 - No APBDes ledger, cashbook, payment, financial realization, procurement accounting or Siskeudes replacement is included.
 
-## Next implementation gate
-1. API permission checks and audit events for cycles, proposals and priorities.
-2. UI to create cycles and proposals, link deliberation decisions and manage priorities.
-3. Read-only decision linkage from meeting records with confidentiality enforcement.
-4. Legal review of full PP 16/2026 and local rules before calendar automation.
+## Implemented application foundation
+- Authenticated planning page at `/perencanaan` with cycle creation, proposal capture, proposal status updates, priority ranking, and priority list.
+- `/api/v1/planning` enforces `planning.read` and `planning.manage`, same-origin checks on writes, tenant transaction context, and audit events for creation/status changes.
+- Proposals and priorities may reference meeting decisions only when the parent meeting is classified `public` or `internal`; restricted/confidential decisions are excluded from the planning selector and rejected by the API.
+- A proposal cannot be marked prioritized through status update unless a priority record exists.
+- Priority rank and proposal uniqueness are enforced within a planning cycle; composite tenant/cycle foreign keys prevent cross-tenant and cross-cycle references.
+
+## Remaining implementation gate
+1. Complete record-level authorization and meeting-specific visibility rules, especially for BPD and institution-specific meetings.
+2. Add priority evidence decision linkage to a visible UI for full meeting follow-up workflows and audit tests for priority conflicts.
+3. Add update/review fields, proposal territory selection, import/export and document snapshot workflows.
+4. Legal review of full PP 16/2026 and local rules before calendar automation or statutory status transitions.
 5. Pilot acceptance with village planning team and BPD access rules.
