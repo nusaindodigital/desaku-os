@@ -41,6 +41,7 @@ CREATE TABLE meeting_agenda_items (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant_id,id),
   UNIQUE (tenant_id,meeting_id,sequence_no),
+  UNIQUE (tenant_id,id,meeting_id),
   FOREIGN KEY (tenant_id,meeting_id)
     REFERENCES governance_meetings(tenant_id,id) ON DELETE RESTRICT,
   CHECK (length(trim(title)) BETWEEN 2 AND 240),
@@ -83,8 +84,8 @@ CREATE TABLE meeting_decisions (
   UNIQUE (tenant_id,id),
   FOREIGN KEY (tenant_id,meeting_id)
     REFERENCES governance_meetings(tenant_id,id) ON DELETE RESTRICT,
-  FOREIGN KEY (tenant_id,agenda_item_id)
-    REFERENCES meeting_agenda_items(tenant_id,id) ON DELETE RESTRICT,
+  FOREIGN KEY (tenant_id,agenda_item_id,meeting_id)
+    REFERENCES meeting_agenda_items(tenant_id,id,meeting_id) ON DELETE RESTRICT,
   FOREIGN KEY (tenant_id,source_document_id)
     REFERENCES documents(tenant_id,id) ON DELETE RESTRICT,
   CHECK (length(trim(decision_text)) BETWEEN 3 AND 6000)
