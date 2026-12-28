@@ -82,6 +82,9 @@ try {
     ["institutions.read", "Melihat profil dan masa keanggotaan lembaga desa sesuai kewenangan"],
     ["institutions.manage", "Mengelola profil dan masa keanggotaan lembaga desa"],
     ["institutions.verify", "Memverifikasi bukti pengangkatan anggota lembaga desa"],
+    ["meetings.read", "Melihat rapat dan musyawarah sesuai klasifikasi akses"],
+    ["meetings.manage", "Mengelola agenda, kehadiran, notulen dan keputusan rapat"],
+    ["meetings.followup", "Mengelola tindak lanjut keputusan rapat"],
     ["population.read", "Melihat data administrasi penduduk sesuai otorisasi"],
     ["population.manage", "Mengelola administrasi penduduk sesuai otorisasi"],
     ["services.read", "Melihat permohonan pelayanan"],
@@ -109,15 +112,15 @@ try {
     {
       code: "workspace_admin",
       label: "Administrator Workspace",
-      grants: ["workspace.read", "workspace.manage", "users.read", "users.manage", "audit.read", "village_profile.read", "village_profile.manage", "territories.read", "territories.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "archives.read", "institutions.read", "institutions.manage", "institutions.verify"],
+      grants: ["workspace.read", "workspace.manage", "users.read", "users.manage", "audit.read", "village_profile.read", "village_profile.manage", "territories.read", "territories.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "archives.read", "institutions.read", "institutions.manage", "institutions.verify", "meetings.read", "meetings.manage", "meetings.followup"],
     },
     { code: "kepala_desa", label: "Kepala Desa", grants: ["workspace.read", "village_profile.read", "population.read", "services.read", "correspondence.read", "governance.read", "governance.manage", "territories.read", "territories.manage", "planning.read", "planning.manage", "assets.read", "archives.read", "reports.read"] },
-    { code: "sekretaris_desa", label: "Sekretaris Desa", grants: ["workspace.read", "users.read", "village_profile.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "governance.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "planning.read", "planning.manage", "assets.read", "archives.read", "archives.manage", "institutions.read", "institutions.manage", "institutions.verify", "reports.read"] },
+    { code: "sekretaris_desa", label: "Sekretaris Desa", grants: ["workspace.read", "users.read", "village_profile.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "governance.manage", "government_units.read", "government_units.manage", "official_assignments.read", "official_assignments.manage", "official_assignments.verify", "planning.read", "planning.manage", "assets.read", "archives.read", "archives.manage", "institutions.read", "institutions.manage", "institutions.verify", "meetings.read", "meetings.manage", "meetings.followup", "reports.read"] },
     { code: "operator_penduduk", label: "Operator Administrasi Penduduk", grants: ["population.read", "population.manage"] },
     { code: "operator_pelayanan", label: "Operator Pelayanan", grants: ["population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage"] },
     { code: "kasi_kaur", label: "Kasi / Kaur", grants: ["workspace.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "planning.read", "planning.manage", "assets.read", "assets.manage", "archives.read", "reports.read"] },
     { code: "pengelola_arsip", label: "Pengelola Arsip", grants: ["archives.read", "archives.manage", "correspondence.read"] },
-    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read", "institutions.read"] },
+    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read", "institutions.read", "meetings.read", "meetings.manage", "meetings.followup"] },
   ];
 
   for (const role of roles) {
