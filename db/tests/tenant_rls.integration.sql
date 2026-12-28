@@ -92,6 +92,17 @@ INSERT INTO institution_members (id,tenant_id,institution_id,full_name,position_
 ('aaaaaaaa-4002-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-4001-4aaa-8aaa-aaaaaaaaaaaa','Anggota Uji A','Anggota',DATE '2026-01-01','planned','synthetic-user-a'),
 ('bbbbbbbb-4002-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-4001-4bbb-8bbb-bbbbbbbbbbbb','Anggota Uji B','Anggota',DATE '2026-01-01','planned','synthetic-user-b');
 
+-- Synthetic legal product records use same-tenant decision and archive references.
+INSERT INTO village_legal_products (id,tenant_id,product_type,title,classification,source_meeting_decision_id,created_by_user_id) VALUES
+ ('aaaaaaaa-7001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','perdes','Rancangan Perdes Uji A','internal','aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','synthetic-user-a'),
+ ('bbbbbbbb-7001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','perdes','Rancangan Perdes Uji B','internal','bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','synthetic-user-b');
+INSERT INTO village_legal_product_reviews (tenant_id,legal_product_id,review_stage,reviewer_display_name,outcome,notes,created_by_user_id) VALUES
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-7001-4aaa-8aaa-aaaaaaaaaaaa','administrative','Reviewer Uji A','pending','Pemeriksaan sintetis','synthetic-user-a'),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-7001-4bbb-8bbb-bbbbbbbbbbbb','administrative','Reviewer Uji B','pending','Pemeriksaan sintetis','synthetic-user-b');
+INSERT INTO village_legal_product_versions (tenant_id,legal_product_id,version_number,document_id,change_summary,created_by_user_id) VALUES
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-7001-4aaa-8aaa-aaaaaaaaaaaa',1,'aaaaaaaa-3001-4aaa-8aaa-aaaaaaaaaaaa','Versi awal sintetis','synthetic-user-a'),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-7001-4bbb-8bbb-bbbbbbbbbbbb',1,'bbbbbbbb-3001-4bbb-8bbb-bbbbbbbbbbbb','Versi awal sintetis','synthetic-user-b');
+
 -- Verify the database-enforced territory chain with synthetic tenant A rows.
 INSERT INTO territories (id, tenant_id, parent_id, code, name, territory_type) VALUES
 ('aaaaaaaa-1001-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', (SELECT id FROM territories WHERE tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND territory_type = 'village'), 'D1', 'Dusun Uji', 'dusun'),
@@ -221,6 +232,9 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % planning proposals', n; END IF;
   SELECT count(*) INTO n FROM planning_priorities;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % planning priorities', n; END IF;
+  SELECT count(*) INTO n FROM village_legal_products; IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed legal products'; END IF;
+  SELECT count(*) INTO n FROM village_legal_product_reviews; IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed legal reviews'; END IF;
+  SELECT count(*) INTO n FROM village_legal_product_versions; IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed legal versions'; END IF;
 END
 $test$;
 
@@ -277,6 +291,9 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 planning proposal, got %', n; END IF;
   SELECT count(*) INTO n FROM planning_priorities;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 planning priority, got %', n; END IF;
+  SELECT count(*) INTO n FROM village_legal_products; IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A legal product isolation'; END IF;
+  SELECT count(*) INTO n FROM village_legal_product_reviews; IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A legal review isolation'; END IF;
+  SELECT count(*) INTO n FROM village_legal_product_versions; IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A legal version isolation'; END IF;
 END
 $test$;
 
