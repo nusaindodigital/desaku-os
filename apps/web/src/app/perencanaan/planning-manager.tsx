@@ -21,7 +21,7 @@ export function PlanningManager(){
   <div className="panel"><h2>Buat siklus perencanaan</h2><form className="territory-form" onSubmit={e=>{e.preventDefault();void submit("cycle")}}>
    <label>Jenis siklus<select value={cycleType} onChange={e=>setCycleType(e.target.value as typeof cycleType)}><option value="rkpdes">RKPDes</option><option value="rpjmdes">RPJMDes</option><option value="other">Lainnya</option></select></label>
    <label>Nama siklus<input required minLength={3} maxLength={200} value={cycleTitle} onChange={e=>setCycleTitle(e.target.value)} placeholder="Contoh: RKP Desa Tahun ..."/></label>
-   <div className="planning-dates"><label>Periode mulai<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Periode selesai<input type="date" value={end} onChange={e=>setEnd(e.target.value}/></label></div>
+   <div className="planning-dates"><label>Periode mulai<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Periode selesai<input type="date" value={end} onChange={e=>setEnd(e.target.value)}/></label></div>
    <button disabled={busy}>Simpan siklus</button></form>
   </div>
   <div className="panel"><h2>Catat usulan kegiatan</h2><form className="territory-form" onSubmit={e=>{e.preventDefault();void submit("proposal")}}>
