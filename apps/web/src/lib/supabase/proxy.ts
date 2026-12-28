@@ -40,8 +40,9 @@ export async function updateSession(request: NextRequest) {
 
   if (claims && pathname === "/login") {
     const next = request.nextUrl.searchParams.get("next");
-    const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspaces";
-    return NextResponse.redirect(new URL(target, request.url));
+    const requestedTarget = next ? new URL(next, request.url) : new URL("/workspaces", request.url);
+    const target = requestedTarget.origin === request.nextUrl.origin ? requestedTarget : new URL("/workspaces", request.url);
+    return NextResponse.redirect(target);
   }
 
   response.headers.set("Cache-Control", "private, no-store");
