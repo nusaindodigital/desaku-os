@@ -1,6 +1,6 @@
 # BPD, Meetings and Deliberation Workflow — Foundation
 
-**Status:** Database workflow foundation plus initial secure follow-up API and tracking interface. Meeting/agenda/attendance/decision CRUD, institution-level visibility, notifications, QR attendance and signed minutes remain incomplete.
+**Status:** Database workflow foundation plus secure initial APIs for meetings, agenda items, attendance, decisions and follow-ups. Meeting/agenda/attendance/decision user interface, institution-level visibility, notifications, QR attendance and signed minutes remain incomplete.
 
 ## Workflow
 
@@ -34,11 +34,19 @@ BPD internal, BPD with village government, village deliberation, planning delibe
 - `/pemerintahan/tindak-lanjut` provides a basic interface to assign tasks, responsible display name and due date, then track open, in-progress, blocked and completed states. Completion requires a note.
 - This is deliberately a restricted first slice; it does not expose confidential or restricted meeting follow-ups and is not a substitute for institution-level authorization.
 
+## Additional API implementation delivered
+
+- `GET/POST/PATCH /api/v1/meetings` lists public/internal meetings, creates meetings and enforces a lifecycle from draft to scheduled to ongoing to completed; cancelled is available before completion. Writes require `meetings.manage`, same-origin validation and audit events.
+- `GET/POST/PATCH /api/v1/meeting-agenda` lists and maintains ordered agenda items for public/internal meetings. Duplicate sequence numbers return a conflict; agenda edits are limited to meetings not yet closed.
+- `GET/POST/PATCH /api/v1/meeting-attendance` records named attendees and attendance status, optionally linked to an active institution member. It deliberately does not collect NIK/KK. Writes are permission-checked and audited.
+- `GET/POST /api/v1/meeting-decisions` records decisions against a meeting and optional agenda item. New records are `recorded`; the API does not equate recording with legal approval or signature.
+- All four APIs use authenticated sessions, active workspace context, transaction-local user/tenant scope and tenant-scoped queries. The initial endpoints expose only `public` and `internal` meeting records; confidential/restricted access remains withheld pending record-level policy.
+
 ## Not yet implemented
 
-- Meeting and agenda CRUD APIs/UI with server-side permission checks.
+- Meeting/agenda/attendance/decision user interface and end-to-end workflow tests.
 - Institution-level visibility rules and BPD's confidential workspace boundary.
-- Attendance capture, optional QR workflow and manual fallback.
+- Optional QR workflow and manual fallback.
 - Minute preparation, review, approval and authorized signature/TTE integration.
 - Follow-up notifications, escalation and richer dashboard reporting.
 - Linkage to planning proposals, legal products, public-information review and archive retention.
