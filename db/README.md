@@ -27,6 +27,7 @@ For a Supabase project, apply the reviewed migration files in order:
 13. `0015_supabase_auth_and_membership_rls.sql`
 14. `0016_rls_policy_cleanup_and_performance.sql`
 15. `0017_fix_function_search_paths.sql`
+16. `0018_tighten_membership_write_rls.sql`
 
 `0003_auth_schema.sql` was the former Better Auth schema and has been retired. Do not apply it to Supabase: Supabase manages the `auth` schema. The app uses `@supabase/ssr` and the Supabase Auth API.
 
