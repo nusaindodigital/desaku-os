@@ -93,6 +93,7 @@ jobs:
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0015_supabase_auth_and_membership_rls.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0016_rls_policy_cleanup_and_performance.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0017_fix_function_search_paths.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0018_tighten_membership_write_rls.sql
       - name: Test tenant isolation policies
         env:
           PGPASSWORD: postgres
