@@ -25,6 +25,7 @@ For a Supabase project, apply the reviewed migration files in order:
 11. `0013_planning_documentation_foundation.sql`
 12. `0014_village_legal_products.sql`
 13. `0015_supabase_auth_and_membership_rls.sql`
+14. `0016_rls_policy_cleanup_and_performance.sql`
 
 `0003_auth_schema.sql` was the former Better Auth schema and has been retired. Do not apply it to Supabase: Supabase manages the `auth` schema. The app uses `@supabase/ssr` and the Supabase Auth API.
 
@@ -59,6 +60,10 @@ In Supabase Dashboard, configure Authentication:
 - Password recovery uses PKCE callback exchange and a protected password-update page.
 - Login is available; self-service signup is intentionally not exposed.
 - Workspace selection stores a tenant UUID in an HttpOnly, SameSite=Strict cookie. The value is untrusted and is revalidated against the user's active membership on every server request.
+
+## RLS verification
+
+A transaction-scoped synthetic two-tenant check was run against the development project using the `authenticated` database role and simulated JWT claims. It verified that the user could see exactly their own membership and only the tenant where that membership is active. This is a focused policy smoke test, not a complete authorization or penetration test. Re-run broader integration tests under the deployed runtime role before production.
 
 ## Tenant isolation
 
