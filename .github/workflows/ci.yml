@@ -65,6 +65,7 @@ jobs:
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0010_official_assignment_activation_guard.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0011_village_institutions_foundation.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0012_governance_meetings_and_followups.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0013_planning_documentation_foundation.sql
       - name: Test tenant isolation policies
         env:
           PGPASSWORD: postgres
