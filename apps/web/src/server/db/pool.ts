@@ -9,7 +9,7 @@ export function getDatabasePool(): Pool {
   if (!globalForPool.desakuPool) {
     globalForPool.desakuPool = new Pool({
       connectionString,
-      max: 10,
+      // Netlify runs this in serverless functions; keep one client per warm instance.\n      max: process.env.NETLIFY === "true" ? 1 : 10,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30000,
       options: "-c search_path=auth,public",
