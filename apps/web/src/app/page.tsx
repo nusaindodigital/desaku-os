@@ -39,7 +39,7 @@ export default async function HomePage() {
         <div className="sidebar-foot">WORKSPACE AKTIF<br/><strong>{workspace.name}</strong><br/><br/>DESAKU OS · Fondasi v0.2</div>
       </aside>
       <main className="main">
-        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{current.user.name}</span><SignOutButton /><div className="avatar">{current.user.name.slice(0, 2).toUpperCase()}</div></div></header>
+        <header className="topbar"><div className="crumb">Workspace / <strong>Beranda</strong></div><div className="profile"><span>{(current.user_metadata?.full_name as string | undefined) || current.email || "Pengguna"}</span><SignOutButton /><div className="avatar">{((current.user_metadata?.full_name as string | undefined) || current.email || "US").slice(0, 2).toUpperCase()}</div></div></header>
         <section className="content">
           <div className="welcome"><div><div className="eyebrow">Sistem Informasi Pemerintahan Desa</div><h1>Selamat datang di DESAKU OS</h1><p className="subtitle">Satu ruang kerja untuk pelayanan, administrasi, dan tata kelola desa.</p></div><div className="date-pill">Workspace aktif · {workspace.name}</div></div>
           <div className="stats">
