@@ -28,7 +28,10 @@ export function LoginForm() {
         return;
       }
       const next = searchParams.get("next");
-      const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspaces";
+      const requestedTarget = next ? new URL(next, window.location.origin) : new URL("/workspaces", window.location.origin);
+      const target = requestedTarget.origin === window.location.origin
+        ? requestedTarget.pathname + requestedTarget.search + requestedTarget.hash
+        : "/workspaces";
       router.replace(target);
       router.refresh();
     } catch {
