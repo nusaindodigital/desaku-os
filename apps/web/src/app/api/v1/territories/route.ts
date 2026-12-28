@@ -35,7 +35,7 @@ export async function GET() {
   const workspace = await getActiveWorkspace();
   if (!workspace) return NextResponse.json({ error: "active_workspace_required" }, { status: 409 });
   try {
-    const result = await access(session.user.id, workspace.id, "territories.read", async (client) => {
+    const result = await access(session.id, workspace.id, "territories.read", async (client) => {
       const rows = await client.query(
         `SELECT id, parent_id AS "parentId", code, name, territory_type AS "territoryType",
                 is_active AS "isActive", sort_order AS "sortOrder"
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "invalid_territory_fields" }, { status: 400 });
   }
   try {
-    const result = await access(session.user.id, workspace.id, "territories.manage", async (client) => {
+    const result = await access(session.id, workspace.id, "territories.manage", async (client) => {
       if (type === "village") {
         const existing = await client.query("SELECT id FROM territories WHERE tenant_id=$1 AND territory_type='village' FOR UPDATE", [workspace.id]);
         if (existing.rowCount) return { conflict: "village_root_exists" };
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
       );
       await client.query(
         "INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'territory.create','territory',$3,'success','Territory node created')",
-        [workspace.id, session.user.id, inserted.rows[0].id],
+        [workspace.id, session.id, inserted.rows[0].id],
       );
       return inserted.rows[0];
     });
@@ -113,7 +113,7 @@ export async function PATCH(req: NextRequest) {
   const code = typeof body.code === "string" ? body.code.trim() : "";
   if (!UUID.test(id) || name.length < 1 || name.length > 120 || (code && code.length > 32)) return NextResponse.json({ error: "invalid_territory_fields" }, { status: 400 });
   try {
-    const result = await access(session.user.id, workspace.id, "territories.manage", async (client) => {
+    const result = await access(session.id, workspace.id, "territories.manage", async (client) => {
       const updated = await client.query(
         `UPDATE territories SET name=$3,code=$4,updated_at=now()
          WHERE tenant_id=$1 AND id=$2 AND is_active=true
@@ -121,7 +121,7 @@ export async function PATCH(req: NextRequest) {
         [workspace.id, id, name, code || null],
       );
       if (!updated.rowCount) return { notFound: true };
-      await client.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'territory.update','territory',$3,'success','Territory node updated')", [workspace.id, session.user.id, id]);
+      await client.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'territory.update','territory',$3,'success','Territory node updated')", [workspace.id, session.id, id]);
       return updated.rows[0];
     });
     if (result && typeof result === "object" && "denied" in result) return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -144,14 +144,14 @@ export async function DELETE(req: NextRequest) {
   const id = typeof body.id === "string" ? body.id : "";
   if (!UUID.test(id)) return NextResponse.json({ error: "invalid_territory_id" }, { status: 400 });
   try {
-    const result = await access(session.user.id, workspace.id, "territories.manage", async (client) => {
+    const result = await access(session.id, workspace.id, "territories.manage", async (client) => {
       const node = await client.query("SELECT territory_type FROM territories WHERE tenant_id=$1 AND id=$2 AND is_active=true FOR UPDATE", [workspace.id, id]);
       if (!node.rowCount) return { notFound: true };
       const children = await client.query("SELECT 1 FROM territories WHERE tenant_id=$1 AND parent_id=$2 AND is_active=true LIMIT 1", [workspace.id, id]);
       if (children.rowCount) return { hasChildren: true };
       if (node.rows[0].territory_type === "village") return { rootProtected: true };
       await client.query("UPDATE territories SET is_active=false,updated_at=now() WHERE tenant_id=$1 AND id=$2", [workspace.id, id]);
-      await client.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'territory.deactivate','territory',$3,'success','Territory node deactivated; record retained')", [workspace.id, session.user.id, id]);
+      await client.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'territory.deactivate','territory',$3,'success','Territory node deactivated; record retained')", [workspace.id, session.id, id]);
       return { success: true };
     });
     if (result && typeof result === "object" && "denied" in result) return NextResponse.json({ error: "forbidden" }, { status: 403 });

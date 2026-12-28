@@ -11,7 +11,7 @@ DESAKU OS is being designed as a secure, multi-tenant operating workspace for In
 
 **Current stage: application foundation and authentication integration in progress.**
 
-The repository currently contains research, requirements, data-model drafts, security blueprints and audit tooling. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed. Authentication code and SQL schema are committed but have not yet been installed or executed in a live environment.
+The repository contains research, requirements, data-model drafts, security blueprints, audit tooling and an executable application foundation. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed. Supabase Auth and the initial tenant RLS schema are installed in the development Supabase project; end-to-end invitation, email delivery and production deployment checks remain outstanding.
 
 ## Start here
 
@@ -53,13 +53,15 @@ Delivery is phased to reduce risk and validate real workflows. Phasing does not 
 
 ## Application foundation
 
-The repository now includes the first executable web-application scaffold:
+The repository includes a Next.js App Router application, a Bahasa Indonesia workspace shell, PostgreSQL domain foundations, and Supabase Auth integration.
 
-- `apps/web`: Next.js App Router application, Bahasa Indonesia workspace shell and initial dashboard.
-- `apps/web/src/app/api/v1/health`: database readiness endpoint (returns degraded until `DATABASE_URL` is configured).
-- `db/migrations/0001_platform_tenant_security.sql`: initial tenant membership, role/permission and audit schema with tenant RLS policies.
-- `docker-compose.yml`: local PostgreSQL 17 development service.
-- `.env.example`: local environment template; never put real credentials in Git.
+- `apps/web`: Next.js 16 App Router + TypeScript.
+- `apps/web/src/lib/supabase`: browser, server and session-refresh clients using `@supabase/ssr`.
+- `apps/web/src/proxy.ts`: refreshes/verifies Supabase sessions and protects application routes.
+- `db/migrations/0001_platform_tenant_security.sql`: tenant membership, roles, permissions and audit schema.
+- `db/migrations/0015_supabase_auth_and_membership_rls.sql`: Supabase Auth profile trigger and membership-aware RLS.
+- `docker-compose.yml`: local PostgreSQL for domain/database development; use Supabase (hosted or Supabase CLI) for Auth.
+- `.env.example`: environment template; never commit real credentials.
 
 ### Local development
 
@@ -70,15 +72,18 @@ pnpm install
 docker compose up -d postgres
 ```
 
-Copy `.env.example` to `apps/web/.env.local`, generate a unique `BETTER_AUTH_SECRET` using `openssl rand -base64 32`, and keep local secrets out of Git. Apply migrations 0001, 0002, and 0003 using a dedicated migration credential:
+Copy `.env.example` to `apps/web/.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project's Connect dialog. Keep the restricted application `DATABASE_URL` separate from the privileged `MIGRATION_DATABASE_URL`.
 
 ```bash
-psql "postgresql://<migration-user>:<password>@localhost:5433/desaku_os" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The sign-in flow uses Better Auth with sign-up disabled. Auth data is isolated in the PostgreSQL `auth` schema. Workspace discovery is restricted to active memberships using transaction-local `app.user_id`; active workspace selection uses a signed HttpOnly cookie and rechecks membership server-side. Tenant provisioning and user invitation remain disabled until their controlled workflow is implemented. The auth schema must pass the Better Auth schema check before sign-in is used. Do not enter real resident data.
+Open `http://localhost:3000`. Login uses Supabase Auth with email/password, cookie-backed SSR sessions, password recovery and server-side session validation. Self-service signup is not part of the app; account creation must use a controlled administrator invitation process. The Supabase Auth schema is managed by Supabase. **Do not apply the former `0003_auth_schema.sql` Better Auth migration** to a Supabase project.
+
+For a full Supabase local environment use the Supabase CLI (`supabase start`); the plain Docker PostgreSQL service does not include Supabase Auth. Configure the Auth Site URL and allowed redirect URLs for each environment, including `/auth/callback`.
 
 ### Security implementation status
 
-The first migration defines row-level security policies for tenant memberships, roles, role assignments and audit events. A production runtime role, transaction-scoped tenant context helper, membership-resolution flow, negative cross-tenant tests, and migration/rollback verification are still required before the database is safe for application use.
+Tenant membership discovery is constrained to the authenticated Supabase user. The active workspace cookie is only a selector; each server-side resolution rechecks active membership. Tenant-owned business queries continue to use the restricted `desaku_app` database role and transaction-local tenant context. Browser roles cannot insert memberships, assign roles, or access audit events.
+
+Authentication and protected routes are an implementation foundation, not a production security certification. Before handling real resident data, verify the deployed runtime database role, cross-tenant tests, email delivery, password recovery redirects, sign-up disablement, MFA policy for privileged users, and backup/restore procedures.

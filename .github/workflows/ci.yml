@@ -49,6 +49,30 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Prepare local Supabase Auth compatibility schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "postgresql://postgres:postgres@localhost:5432/desaku_ci" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+          END
+          $$;
+          CREATE SCHEMA auth;
+          GRANT USAGE ON SCHEMA auth TO authenticated;
+          CREATE TABLE auth.users (
+            id uuid PRIMARY KEY,
+            raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb,
+            email_confirmed_at timestamptz,
+            deleted_at timestamptz
+          );
+          CREATE FUNCTION auth.uid() RETURNS uuid
+            LANGUAGE sql STABLE
+            AS 'SELECT NULLIF(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
+          GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+          SQL
       - name: Apply database migrations
         env:
           PGPASSWORD: postgres
@@ -56,7 +80,6 @@ jobs:
           export MIGRATION_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/desaku_ci"
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_platform_tenant_security.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0002_runtime_role_grants.sql
-          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0003_auth_schema.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0005_membership_discovery_rls.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0006_village_core.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0007_territory_hierarchy_integrity.sql
@@ -67,23 +90,28 @@ jobs:
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0012_governance_meetings_and_followups.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0013_planning_documentation_foundation.sql
           psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0014_village_legal_products.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0015_supabase_auth_and_membership_rls.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0016_rls_policy_cleanup_and_performance.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0017_fix_function_search_paths.sql
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0018_tighten_membership_write_rls.sql
       - name: Test tenant isolation policies
         env:
           PGPASSWORD: postgres
           MIGRATION_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/desaku_ci
         run: pnpm db:test:rls
+      - name: Test Supabase Auth membership isolation
+        env:
+          PGPASSWORD: postgres
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/desaku_ci
+        run: psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/supabase_auth_membership_rls.integration.sql
       - name: Verify workspace bootstrap script syntax
         run: node --check apps/web/scripts/provision-workspace.mjs
-      - name: Verify Better Auth database schema
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/desaku_ci
-          BETTER_AUTH_SECRET: ci-only-secret-value-not-for-deployment-000000000000
-          BETTER_AUTH_URL: http://localhost:3000
-        run: pnpm --filter @desaku/web auth:check
       - name: Build application
         env:
-          BETTER_AUTH_SECRET: ci-only-secret-value-not-for-deployment-000000000000
-          BETTER_AUTH_URL: http://localhost:3000
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          APP_TRUSTED_ORIGINS: http://localhost:3000
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/desaku_ci
         run: pnpm build
       - name: Lint

@@ -13,7 +13,7 @@ export function getDatabasePool(): Pool {
       max: process.env.NETLIFY === "true" ? 1 : 10,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30000,
-      options: "-c search_path=auth,public",
+      options: "-c search_path=public",
     });
   }
   return globalForPool.desakuPool;

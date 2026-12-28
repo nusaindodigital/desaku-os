@@ -1,15 +1,23 @@
-import {redirect} from "next/navigation";
-import {getCurrentSession} from "@/server/auth/session";
-import {getDatabasePool} from "@/server/db/pool";
-import {withUserTransaction} from "@/server/db/with-user-transaction";
-import {VillageProfileForm} from "./village-profile-form";
-import {SignOutButton} from "@/components/sign-out-button";
-export const dynamic="force-dynamic";
-type Workspace={id:string;slug:string;name:string};
-export default async function VillageOnboardingPage(){
- const session=await getCurrentSession();if(!session)redirect("/login");
- const workspaces=await withUserTransaction(getDatabasePool(),session.user.id,async c=>{
-  const q=await c.query<Workspace>(`SELECT t.id,t.slug,t.name FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id WHERE m.user_id=$1 AND m.status='active' AND t.status='provisioning' ORDER BY t.name`,[session.user.id]);return q.rows;
- });
- return <main className="workspace-page"><div className="workspace-brand"><div className="login-logo">D</div><div className="eyebrow">DESAKU OS · PENYIAPAN DESA</div></div><h1>Lengkapi profil desa</h1><p className="workspace-intro">Isi identitas dan alamat pemerintahan desa. Simpanan pertama berstatus draf; data belum terverifikasi dan workspace belum aktif.</p>{workspaces.length?<VillageProfileForm workspaces={workspaces}/>:<div className="workspace-empty"><strong>Tidak ada workspace yang perlu disiapkan.</strong><p>Jika baru menerima akses, hubungi administrator platform.</p></div>}<SignOutButton className="workspace-signout" label="Keluar dari akun"/></main>
+import { redirect } from "next/navigation";
+import { getCurrentSession } from "@/server/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { VillageProfileForm } from "./village-profile-form";
+import { SignOutButton } from "@/components/sign-out-button";
+
+export const dynamic = "force-dynamic";
+type Workspace = { id: string; slug: string; name: string };
+
+export default async function VillageOnboardingPage() {
+  const user = await getCurrentSession();
+  if (!user) redirect("/login");
+  const supabase = await createClient();
+  const { data } = await supabase.from("tenant_memberships")
+    .select("tenant_id, tenants!inner(id, slug, name, status)")
+    .eq("user_id", user.id).eq("status", "active").eq("tenants.status", "provisioning");
+  const workspaces: Workspace[] = (data ?? []).flatMap((membership) => {
+    const tenant = membership.tenants as unknown as { id: string; slug: string; name: string; status: string } | null;
+    return tenant ? [{ id: tenant.id, slug: tenant.slug, name: tenant.name }] : [];
+  });
+
+  return <main className="workspace-page"><div className="workspace-brand"><div className="login-logo">D</div><div className="eyebrow">DESAKU OS · PENYIAPAN DESA</div></div><h1>Lengkapi profil desa</h1><p className="workspace-intro">Isi identitas dan alamat pemerintahan desa. Simpanan pertama berstatus draf; data belum terverifikasi dan workspace belum aktif.</p>{workspaces.length ? <VillageProfileForm workspaces={workspaces} /> : <div className="workspace-empty"><strong>Tidak ada workspace yang perlu disiapkan.</strong><p>Jika baru menerima akses, hubungi administrator platform.</p></div>}<SignOutButton className="workspace-signout" label="Keluar dari akun" /></main>;
 }
