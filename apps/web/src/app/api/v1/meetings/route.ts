@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
 
   if (!TYPES.includes(meetingType as typeof TYPES[number]) ||
       title.length < 3 || title.length > 200 || purpose.length > 3000 || location.length > 240 ||
-      !CONFIDENTIALITY.includes(confidentiality as typeof CONFIDENTIALITY[number]) ||
+      confidentiality !== "public" && confidentiality !== "internal" ||
       !STATUSES.slice(0, 2).includes(status as typeof STATUSES[number]) ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(scheduledAt) ||
       (institutionId !== null && (typeof institutionId !== "string" || !UUID.test(institutionId)))) {
