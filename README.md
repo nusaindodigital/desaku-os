@@ -11,7 +11,7 @@ DESAKU OS is being designed as a secure, multi-tenant operating workspace for In
 
 **Current stage: application foundation and authentication integration in progress.**
 
-The repository currently contains research, requirements, data-model drafts, security blueprints and audit tooling. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed. Authentication code and SQL schema are committed but have not yet been installed or executed in a live environment.
+The repository contains research, requirements, data-model drafts, security blueprints, audit tooling and an executable application foundation. It does **not yet represent a production-ready application**. No production deployment, real resident-data migration or security certification is claimed. Supabase Auth and the initial tenant RLS schema are installed in the development Supabase project; end-to-end invitation, email delivery and production deployment checks remain outstanding.
 
 ## Start here
 
