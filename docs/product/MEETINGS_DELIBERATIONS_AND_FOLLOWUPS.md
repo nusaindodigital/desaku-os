@@ -1,6 +1,6 @@
 # BPD, Meetings and Deliberation Workflow — Foundation
 
-**Status:** Database workflow foundation. CRUD APIs, UI, notifications, QR attendance and signed minutes are not yet implemented.
+**Status:** Database workflow foundation plus initial secure follow-up API and tracking interface. Meeting/agenda/attendance/decision CRUD, institution-level visibility, notifications, QR attendance and signed minutes remain incomplete.
 
 ## Workflow
 
@@ -27,13 +27,20 @@ BPD internal, BPD with village government, village deliberation, planning delibe
 - Follow-up completion requires a note; evidence can be linked to the archive.
 - Records are retained as history; do not delete completed decisions to rewrite outcomes.
 
+## Initial implementation delivered
+
+- `GET/POST/PATCH /api/v1/followups` supports listing, creating and updating follow-up actions with `meetings.followup` permission, tenant transaction context, same-origin write checks and audit events.
+- `GET /api/v1/followups/decisions` exposes decision choices only for meetings classified `public` or `internal` and requires the follow-up permission.
+- `/pemerintahan/tindak-lanjut` provides a basic interface to assign tasks, responsible display name and due date, then track open, in-progress, blocked and completed states. Completion requires a note.
+- This is deliberately a restricted first slice; it does not expose confidential or restricted meeting follow-ups and is not a substitute for institution-level authorization.
+
 ## Not yet implemented
 
 - Meeting and agenda CRUD APIs/UI with server-side permission checks.
 - Institution-level visibility rules and BPD's confidential workspace boundary.
 - Attendance capture, optional QR workflow and manual fallback.
 - Minute preparation, review, approval and authorized signature/TTE integration.
-- Follow-up notifications, escalation and dashboard.
+- Follow-up notifications, escalation and richer dashboard reporting.
 - Linkage to planning proposals, legal products, public-information review and archive retention.
 - Verified national/local legal mapping and village SOP approval.
 
