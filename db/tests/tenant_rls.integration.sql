@@ -51,6 +51,28 @@ VALUES
    'synthetic/test-b/version-1','appointment-b.pdf','application/pdf',128,
    repeat('b',64),'synthetic-user-b');
 
+-- Synthetic meeting, deliberation and follow-up fixtures for both tenants.
+INSERT INTO governance_meetings
+  (id,tenant_id,meeting_type,title,scheduled_at,created_by_user_id)
+VALUES
+  ('aaaaaaaa-5001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bpd_internal','Rapat BPD Uji A',TIMESTAMPTZ '2026-12-01 09:00:00+07','synthetic-user-a'),
+  ('bbbbbbbb-5001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bpd_internal','Rapat BPD Uji B',TIMESTAMPTZ '2026-12-01 09:00:00+07','synthetic-user-b');
+INSERT INTO meeting_agenda_items
+  (id,tenant_id,meeting_id,sequence_no,title)
+VALUES
+  ('aaaaaaaa-5002-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5001-4aaa-8aaa-aaaaaaaaaaaa',1,'Agenda Uji A'),
+  ('bbbbbbbb-5002-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5001-4bbb-8bbb-bbbbbbbbbbbb',1,'Agenda Uji B');
+INSERT INTO meeting_decisions
+  (id,tenant_id,meeting_id,agenda_item_id,decision_text,created_by_user_id)
+VALUES
+  ('aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5002-4aaa-8aaa-aaaaaaaaaaaa','Keputusan uji A','synthetic-user-a'),
+  ('bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5002-4bbb-8bbb-bbbbbbbbbbbb','Keputusan uji B','synthetic-user-b');
+INSERT INTO meeting_followups
+  (tenant_id,decision_id,action_title,created_by_user_id)
+VALUES
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','Tindak lanjut uji A','synthetic-user-a'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','Tindak lanjut uji B','synthetic-user-b');
+
 -- Synthetic institutional records are fictitious and contain no resident identifiers.
 INSERT INTO village_institutions (id,tenant_id,institution_type,name,status,created_by_user_id) VALUES
 ('aaaaaaaa-4001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bpd','BPD Uji A','active','synthetic-user-a'),
@@ -172,6 +194,16 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % institutions', n; END IF;
   SELECT count(*) INTO n FROM institution_members;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % institution members', n; END IF;
+  SELECT count(*) INTO n FROM governance_meetings;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % meetings', n; END IF;
+  SELECT count(*) INTO n FROM meeting_agenda_items;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % agenda items', n; END IF;
+  SELECT count(*) INTO n FROM meeting_attendance;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % attendance', n; END IF;
+  SELECT count(*) INTO n FROM meeting_decisions;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % decisions', n; END IF;
+  SELECT count(*) INTO n FROM meeting_followups;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % follow-ups', n; END IF;
 END
 $test$;
 
@@ -214,6 +246,14 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 institution, got %', n; END IF;
   SELECT count(*) INTO n FROM institution_members;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 institution member, got %', n; END IF;
+  SELECT count(*) INTO n FROM governance_meetings;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 meeting, got %', n; END IF;
+  SELECT count(*) INTO n FROM meeting_agenda_items;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 agenda item, got %', n; END IF;
+  SELECT count(*) INTO n FROM meeting_decisions;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 decision, got %', n; END IF;
+  SELECT count(*) INTO n FROM meeting_followups;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 follow-up, got %', n; END IF;
 END
 $test$;
 
