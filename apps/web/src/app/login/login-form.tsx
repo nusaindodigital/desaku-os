@@ -49,6 +49,7 @@ export function LoginForm() {
           <label htmlFor="password">Kata sandi</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Minimal 12 karakter"/>
           {error ? <div className="login-error" role="alert">{error}</div> : null}
+          <div style={{ textAlign: "right", fontSize: 11 }}><Link href="/forgot-password">Lupa kata sandi?</Link></div>
           <button type="submit" disabled={busy}>{busy ? "Memeriksa akun..." : "Masuk"}</button>
         </form>
         <div className="login-foot">Pendaftaran mandiri dinonaktifkan. Hubungi administrator untuk aktivasi akun.</div>
