@@ -1,0 +1,27 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentSession } from "@/server/auth/session";
+import { getDatabasePool } from "@/server/db/pool";
+import { withUserTenantTransaction } from "@/server/db/with-user-tenant-transaction";
+import { getActiveWorkspace } from "@/server/tenants/active-workspace";
+
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+type Client=import("pg").PoolClient;
+function sameOrigin(req:NextRequest){try{const origin=req.headers.get("origin");return !!origin&&new URL(origin).origin===new URL(process.env.BETTER_AUTH_URL||"http://localhost:3000").origin}catch{return false}}
+async function context(){const session=await getCurrentSession();if(!session)return{error:NextResponse.json({error:"unauthenticated"},{status:401})};const workspace=await getActiveWorkspace();if(!workspace)return{error:NextResponse.json({error:"active_workspace_required"},{status:409})};return{session,workspace}}
+async function authorized(userId:string,tenantId:string,permission:string,work:(client:Client)=>Promise<unknown>){return withUserTenantTransaction(getDatabasePool(),userId,tenantId,async client=>{const q=await client.query(`SELECT 1 FROM tenant_memberships m JOIN membership_roles mr ON mr.tenant_id=m.tenant_id AND mr.membership_id=m.id JOIN roles r ON r.tenant_id=mr.tenant_id AND r.id=mr.role_id JOIN role_permissions rp ON rp.tenant_id=r.tenant_id AND rp.role_id=r.id WHERE m.tenant_id=$1 AND m.user_id=$2 AND m.status='active' AND rp.permission_code=$3 LIMIT 1`,[tenantId,userId,permission]);return q.rowCount===1?work(client):{denied:true}})}
+
+export async function GET(req:NextRequest){
+ const c=await context();if("error"in c)return c.error;
+ const meetingId=req.nextUrl.searchParams.get("meetingId");if(!meetingId||!UUID.test(meetingId))return NextResponse.json({error:"invalid_meeting_id"},{status:400});
+ try{const result=await authorized(c.session.user.id,c.workspace.id,"meetings.read",async client=>{const q=await client.query(`SELECT d.id,d.meeting_id AS "meetingId",d.agenda_item_id AS "agendaItemId",d.decision_text AS "decisionText",d.decision_status AS "decisionStatus",d.source_document_id AS "sourceDocumentId",d.created_at AS "createdAt" FROM meeting_decisions d JOIN governance_meetings m ON m.tenant_id=d.tenant_id AND m.id=d.meeting_id WHERE d.tenant_id=$1 AND d.meeting_id=$2 AND m.confidentiality IN ('public','internal') ORDER BY d.created_at`,[c.workspace.id,meetingId]);return q.rows});if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});return NextResponse.json({data:result})}catch{return NextResponse.json({error:"decisions_unavailable"},{status:503})}
+}
+
+export async function POST(req:NextRequest){
+ const c=await context();if("error"in c)return c.error;if(!sameOrigin(req))return NextResponse.json({error:"invalid_origin"},{status:403});
+ let b:Record<string,unknown>;try{b=await req.json();if(!b||typeof b!=="object"||Array.isArray(b))throw Error()}catch{return NextResponse.json({error:"invalid_request"},{status:400})}
+ const meetingId=typeof b.meetingId==="string"?b.meetingId:"",agendaItemId=b.agendaItemId===null||b.agendaItemId===""||b.agendaItemId===undefined?null:b.agendaItemId,textValue=typeof b.decisionText==="string"?b.decisionText.trim():"";
+ if(!UUID.test(meetingId)||(agendaItemId!==null&&(typeof agendaItemId!=="string"||!UUID.test(agendaItemId)))||textValue.length<3||textValue.length>6000)return NextResponse.json({error:"invalid_decision_fields"},{status:400});
+ try{const result=await authorized(c.session.user.id,c.workspace.id,"meetings.manage",async client=>{const m=await client.query("SELECT 1 FROM governance_meetings WHERE tenant_id=$1 AND id=$2 AND status IN ('ongoing','completed') AND confidentiality IN ('public','internal')",[c.workspace.id,meetingId]);if(!m.rowCount)return{meetingUnavailable:true};if(agendaItemId){const a=await client.query("SELECT 1 FROM meeting_agenda_items WHERE tenant_id=$1 AND id=$2 AND meeting_id=$3",[c.workspace.id,agendaItemId,meetingId]);if(!a.rowCount)return{agendaUnavailable:true}}const q=await client.query(`INSERT INTO meeting_decisions(tenant_id,meeting_id,agenda_item_id,decision_text,decision_status,created_by_user_id) VALUES($1,$2,$3,$4,'recorded',$5) RETURNING id,meeting_id AS "meetingId",agenda_item_id AS "agendaItemId",decision_text AS "decisionText",decision_status AS "decisionStatus",created_at AS "createdAt"`,[c.workspace.id,meetingId,agendaItemId,textValue,c.session.user.id]);await client.query(`INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'meeting.decision.record','meeting_decision',$3,'success','Meeting decision recorded; approval not implied')`,[c.workspace.id,c.session.user.id,q.rows[0].id]);return q.rows[0]});if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});if(result&&typeof result==="object"&&"meetingUnavailable"in result)return NextResponse.json({error:"meeting_not_available"},{status:422});if(result&&typeof result==="object"&&"agendaUnavailable"in result)return NextResponse.json({error:"agenda_item_not_available"},{status:422});return NextResponse.json({data:result},{status:201})}catch{return NextResponse.json({error:"decision_create_unavailable"},{status:503})}
+}
