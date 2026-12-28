@@ -24,9 +24,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data: { claims }, error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const pathname = request.nextUrl.pathname;
-  const isPublic = pathname === "/login" || pathname.startsWith("/auth/callback") ||
+  const isPublic = pathname === "/login" || pathname === "/forgot-password" || pathname.startsWith("/auth/callback") ||
     pathname === "/api/v1/health" || pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" || /\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$/.test(pathname);
 
