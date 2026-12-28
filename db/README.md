@@ -75,6 +75,7 @@ Apply reviewed migrations in this order:
 11. `0011_village_institutions_foundation.sql`
 12. `0012_governance_meetings_and_followups.sql`
 13. `0013_planning_documentation_foundation.sql`
+14. `0014_village_legal_products.sql`
 
 The runtime login is used by both Better Auth and the application. The connection pool sets `search_path=auth,public`; Better Auth stores identity/session data in `auth`, while DESAKU OS business tables remain in `public`.
 
@@ -159,3 +160,8 @@ Migration `0012_governance_meetings_and_followups.sql` adds tenant-scoped meetin
 ## Planning documentation foundation (migration 0013)
 
 Migration `0013_planning_documentation_foundation.sql` adds planning cycles (RPJMDes/RKPDes), proposals and ranked priorities. Proposals and priorities can reference deliberation decisions; proposals may reference a tenant territory. Composite tenant foreign keys and FORCE RLS protect all three tables. The migration intentionally does not encode statutory calendar deadlines or make a proposal/priority a budget allocation. API/UI, role checks, complete legal review and pilot validation remain outstanding. This is not an APBDes ledger or Siskeudes replacement.
+
+
+## Village legal products foundation (migration 0014)
+
+Migration `0014_village_legal_products.sql` adds a tenant-scoped register for draft village legal products, review history and document-version references. It does not prove legal validity or confer approval/signature authority. The API, role catalogue and UI are still under development; legal procedure and Kabupaten Gresik requirements must be verified before real records are entered.
