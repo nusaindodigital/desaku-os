@@ -24,7 +24,7 @@ BPD internal, BPD with village government, village deliberation, planning delibe
 - Restricted BPD materials must not be exposed through the public portal or broad village roles.
 - Decision status 'recorded' does not mean legally approved, signed or promulgated.
 - A linked document is evidence metadata, not proof of a valid signature.
-- Follow-up completion requires a note; evidence can be linked to the archive.
+- Follow-up completion requires a note; evidence links are accepted only for same-tenant documents marked verified, classified public/internal, and with at least one clean-scanned version. Follow-up status changes follow an explicit transition graph; completed and cancelled actions are terminal.
 - Records are retained as history; do not delete completed decisions to rewrite outcomes.
 
 ## Initial implementation delivered
@@ -44,7 +44,7 @@ BPD internal, BPD with village government, village deliberation, planning delibe
 
 ## Not yet implemented
 
-- Meeting/agenda/attendance/decision user interface and end-to-end workflow tests.
+- End-to-end browser workflow tests, follow-up notification delivery and evidence upload/storage integration.
 - Institution-level visibility rules and BPD's confidential workspace boundary.
 - Optional QR workflow and manual fallback.
 - Minute preparation, review, approval and authorized signature/TTE integration.
@@ -55,3 +55,11 @@ BPD internal, BPD with village government, village deliberation, planning delibe
 ## Pilot acceptance
 
 Use synthetic data first. Before real BPD content is entered, approve who may see internal/confidential/restricted meetings, who can record/approve minutes, and who can create or close follow-up actions. Confirm the applicable rules and actual BPD working procedures with the village and BPD.
+
+
+## Follow-up lifecycle hardening
+
+- Follow-up transitions are now constrained: open → in-progress/blocked/cancelled; in-progress → blocked/completed/cancelled; blocked → open/in-progress/cancelled. Completed and cancelled actions are terminal.
+- Completion still requires a meaningful completion note.
+- Evidence references are validated inside the active tenant and must point to a verified public/internal document with at least one clean-scanned version. A UUID alone is not accepted as evidence.
+- Status changes lock the follow-up row and are audited. These controls reduce accidental or unauthorized state changes; they do not replace a formal records-retention or approval policy.
