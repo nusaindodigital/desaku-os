@@ -73,6 +73,17 @@ VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','Tindak lanjut uji A','synthetic-user-a'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','Tindak lanjut uji B','synthetic-user-b');
 
+-- Planning fixtures link each proposal to a same-tenant deliberation decision.
+INSERT INTO planning_cycles (id,tenant_id,cycle_type,title,created_by_user_id) VALUES
+ ('aaaaaaaa-6001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','rkpdes','RKP Desa Uji A','synthetic-user-a'),
+ ('bbbbbbbb-6001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','rkpdes','RKP Desa Uji B','synthetic-user-b');
+INSERT INTO planning_proposals (id,tenant_id,cycle_id,source_decision_id,title,created_by_user_id) VALUES
+ ('aaaaaaaa-6002-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-6001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','Usulan jalan lingkungan A','synthetic-user-a'),
+ ('bbbbbbbb-6002-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-6001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','Usulan jalan lingkungan B','synthetic-user-b');
+INSERT INTO planning_priorities (tenant_id,cycle_id,proposal_id,priority_rank,rationale,source_decision_id,created_by_user_id) VALUES
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-6001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-6002-4aaa-8aaa-aaaaaaaaaaaa',1,'Prioritas uji A','aaaaaaaa-5003-4aaa-8aaa-aaaaaaaaaaaa','synthetic-user-a'),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-6001-4bbb-8bbb-bbbbbbbbbbbb','bbbbbbbb-6002-4bbb-8bbb-bbbbbbbbbbbb',1,'Prioritas uji B','bbbbbbbb-5003-4bbb-8bbb-bbbbbbbbbbbb','synthetic-user-b');
+
 -- Synthetic institutional records are fictitious and contain no resident identifiers.
 INSERT INTO village_institutions (id,tenant_id,institution_type,name,status,created_by_user_id) VALUES
 ('aaaaaaaa-4001-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bpd','BPD Uji A','active','synthetic-user-a'),
@@ -204,6 +215,12 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % decisions', n; END IF;
   SELECT count(*) INTO n FROM meeting_followups;
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % follow-ups', n; END IF;
+  SELECT count(*) INTO n FROM planning_cycles;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % planning cycles', n; END IF;
+  SELECT count(*) INTO n FROM planning_proposals;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % planning proposals', n; END IF;
+  SELECT count(*) INTO n FROM planning_priorities;
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL: missing context exposed % planning priorities', n; END IF;
 END
 $test$;
 
@@ -254,6 +271,12 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 decision, got %', n; END IF;
   SELECT count(*) INTO n FROM meeting_followups;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 follow-up, got %', n; END IF;
+  SELECT count(*) INTO n FROM planning_cycles;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 planning cycle, got %', n; END IF;
+  SELECT count(*) INTO n FROM planning_proposals;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 planning proposal, got %', n; END IF;
+  SELECT count(*) INTO n FROM planning_priorities;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: tenant A expected 1 planning priority, got %', n; END IF;
 END
 $test$;
 
@@ -274,6 +297,12 @@ BEGIN
     RAISE EXCEPTION 'FAIL: cross-tenant village profile insert unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
+  END;
+  BEGIN
+    INSERT INTO planning_cycles (tenant_id,cycle_type,title,created_by_user_id)
+    VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','rkpdes','Tidak boleh lintas tenant','synthetic-user-a');
+    RAISE EXCEPTION 'FAIL: cross-tenant planning cycle insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END
 $test$;
