@@ -120,7 +120,7 @@ try {
     { code: "operator_pelayanan", label: "Operator Pelayanan", grants: ["population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage"] },
     { code: "kasi_kaur", label: "Kasi / Kaur", grants: ["workspace.read", "population.read", "services.read", "services.manage", "correspondence.read", "correspondence.manage", "governance.read", "planning.read", "planning.manage", "assets.read", "assets.manage", "archives.read", "reports.read"] },
     { code: "pengelola_arsip", label: "Pengelola Arsip", grants: ["archives.read", "archives.manage", "correspondence.read"] },
-    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read", "institutions.read", "meetings.read", "meetings.manage", "meetings.followup"] },
+    { code: "bpd", label: "BPD", grants: ["governance.read", "planning.read", "reports.read", "institutions.read", "meetings.read"] },
   ];
 
   for (const role of roles) {
