@@ -16,18 +16,18 @@ function parse(v:unknown):Input|null{
 }
 export async function POST(req:NextRequest){
  const session=await getCurrentSession();if(!session)return NextResponse.json({error:"unauthenticated"},{status:401});
- const origin=req.headers.get("origin"), expected=process.env.BETTER_AUTH_URL||"http://localhost:3000";
+ const origin=req.headers.get("origin"), expected=process.env.NEXT_PUBLIC_APP_URL||"http://localhost:3000";
  if(!origin||new URL(origin).origin!==new URL(expected).origin)return NextResponse.json({error:"invalid_origin"},{status:403});
  let raw:unknown;try{raw=await req.json()}catch{return NextResponse.json({error:"invalid_request"},{status:400})}
  const data=parse(raw);if(!data)return NextResponse.json({error:"invalid_profile_fields",message:"Periksa kolom wajib dan format kontak."},{status:400});
  try{
-  const result=await withUserTenantTransaction(getDatabasePool(),session.user.id,data.tenantId,async c=>{
-   const auth=await c.query(`SELECT m.id FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id JOIN membership_roles mr ON mr.tenant_id=m.tenant_id AND mr.membership_id=m.id JOIN roles r ON r.tenant_id=mr.tenant_id AND r.id=mr.role_id JOIN role_permissions rp ON rp.tenant_id=r.tenant_id AND rp.role_id=r.id WHERE m.tenant_id=$1 AND m.user_id=$2 AND m.status='active' AND t.status='provisioning' AND rp.permission_code='village_profile.manage' LIMIT 1`,[data.tenantId,session.user.id]);
+  const result=await withUserTenantTransaction(getDatabasePool(),session.id,data.tenantId,async c=>{
+   const auth=await c.query(`SELECT m.id FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id JOIN membership_roles mr ON mr.tenant_id=m.tenant_id AND mr.membership_id=m.id JOIN roles r ON r.tenant_id=mr.tenant_id AND r.id=mr.role_id JOIN role_permissions rp ON rp.tenant_id=r.tenant_id AND rp.role_id=r.id WHERE m.tenant_id=$1 AND m.user_id=$2 AND m.status='active' AND t.status='provisioning' AND rp.permission_code='village_profile.manage' LIMIT 1`,[data.tenantId,session.id]);
    if(auth.rowCount!==1)return "denied";
    const old=await c.query("SELECT status FROM village_profiles WHERE tenant_id=$1 FOR UPDATE",[data.tenantId]);
    if(old.rows[0]&&!["draft","rejected"].includes(old.rows[0].status))return "locked";
    const saved=await c.query(`INSERT INTO village_profiles(tenant_id,official_name,display_name,province_name,regency_name,district_name,postal_code,office_address,office_phone,office_email,website_url,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'draft') ON CONFLICT(tenant_id) DO UPDATE SET official_name=EXCLUDED.official_name,display_name=EXCLUDED.display_name,province_name=EXCLUDED.province_name,regency_name=EXCLUDED.regency_name,district_name=EXCLUDED.district_name,postal_code=EXCLUDED.postal_code,office_address=EXCLUDED.office_address,office_phone=EXCLUDED.office_phone,office_email=EXCLUDED.office_email,website_url=EXCLUDED.website_url,status='draft',updated_at=now() RETURNING id,status`,[data.tenantId,data.officialName,data.displayName,data.provinceName,data.regencyName,data.districtName,data.postalCode||null,data.officeAddress||null,data.officePhone||null,data.officeEmail||null,data.websiteUrl||null]);
-   await c.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'village_profile.save','village_profile',$3,'success','Draft profile saved during onboarding')",[data.tenantId,session.user.id,saved.rows[0].id]);return saved.rows[0];
+   await c.query("INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason) VALUES($1,$2,'village_profile.save','village_profile',$3,'success','Draft profile saved during onboarding')",[data.tenantId,session.id,saved.rows[0].id]);return saved.rows[0];
   });
   if(result==="denied")return NextResponse.json({error:"workspace_not_authorized"},{status:403});
   if(result==="locked")return NextResponse.json({error:"profile_locked",message:"Profil telah diajukan dan dikunci untuk proses verifikasi."},{status:409});
