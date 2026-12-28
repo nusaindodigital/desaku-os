@@ -8,7 +8,7 @@ async function request(url:string,init?:RequestInit){const response=await fetch(
 export function LegalProductsManager(){
  const [items,setItems]=useState<LegalProduct[]>([]),[title,setTitle]=useState(""),[type,setType]=useState("perdes"),[subject,setSubject]=useState(""),[basis,setBasis]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const load=useCallback(async()=>{try{const data=await request("/api/v1/legal-products");setItems(data||[])}catch(e){setMessage(e instanceof Error?e.message:"Gagal memuat register")}},[]);
- useEffect(()=>{void load()},[load]);
+ useEffect(()=>{let active=true;request("/api/v1/legal-products").then(data=>{if(active)setItems(data||[])}).catch(e=>{if(active)setMessage(e instanceof Error?e.message:"Gagal memuat register")});return()=>{active=false}},[]);
  async function create(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{await request("/api/v1/legal-products",{method:"POST",body:JSON.stringify({productType:type,title,subject,legalBasisSummary:basis,classification:"internal"})});setTitle("");setSubject("");setBasis("");setMessage("Draft berhasil dicatat.");await load()}catch(e){setMessage(e instanceof Error?e.message:"Gagal menyimpan draft")}finally{setBusy(false)}}
  async function advance(item:LegalProduct){const status=next[item.status];if(!status)return;setBusy(true);setMessage("");try{await request("/api/v1/legal-products",{method:"PATCH",body:JSON.stringify({id:item.id,status})});setMessage("Tahap diperbarui.");await load()}catch(e){setMessage(e instanceof Error?e.message:"Gagal memperbarui tahap")}finally{setBusy(false)}}
  return <section className="planning-layout">
