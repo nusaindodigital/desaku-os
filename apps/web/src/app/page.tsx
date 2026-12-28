@@ -20,6 +20,7 @@ const modules = [
   ["▧", "Arsip Digital", "Klasifikasi, pencarian, dan retensi arsip."],
   ["☷", "Rapat & Musyawarah", "Jadwal, agenda, peserta, kehadiran, dan keputusan."],
   ["✓", "Tindak Lanjut Musyawarah", "Penanggung jawab, tenggat, dan bukti penyelesaian keputusan."],
+  ["§", "Produk Hukum Desa", "Register Perdes, Perkades, keputusan, pemeriksaan, dan arsip."],
 ];
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export default async function HomePage() {
             <div className="stat"><div className="stat-label">Batas sistem keuangan</div><div className="stat-value">Siskeudes</div><div className="stat-note">Bukan pengganti akuntansi desa</div></div>
           </div>
           <div className="section-head"><h2>Akses modul</h2><span>Fondasi navigasi · seluruh domain produk</span></div>
-          <div className="modules">{modules.map(([icon, title, description]) => <a className="module-card" href={title === "Tata Pemerintahan" ? "/pemerintahan/organisasi" : title === "Perencanaan Desa" ? "/perencanaan" : title === "Rapat & Musyawarah" ? "/pemerintahan/musyawarah" : title === "Tindak Lanjut Musyawarah" ? "/pemerintahan/tindak-lanjut" : "#"} key={title}><div className="module-icon">{icon}</div><h3>{title}</h3><p>{description}</p></a>)}</div>
+          <div className="modules">{modules.map(([icon, title, description]) => <a className="module-card" href={title === "Tata Pemerintahan" ? "/pemerintahan/organisasi" : title === "Perencanaan Desa" ? "/perencanaan" : title === "Rapat & Musyawarah" ? "/pemerintahan/musyawarah" : title === "Tindak Lanjut Musyawarah" ? "/pemerintahan/tindak-lanjut" : title === "Produk Hukum Desa" ? "/pemerintahan/produk-hukum" : "#"} key={title}><div className="module-icon">{icon}</div><h3>{title}</h3><p>{description}</p></a>)}</div>
           <div className="bottom-grid">
             <div className="panel"><h2>Ruang kerja pemerintahan desa</h2><div className="activity"><span className="activity-dot"/><div><strong>Pelayanan dan administrasi terhubung</strong><small>Permohonan warga dapat menjadi dasar proses dokumen dan arsip.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Perencanaan berbasis musyawarah</strong><small>Agenda, hasil musyawarah, keputusan, dan dokumen perencanaan.</small></div></div><div className="activity"><span className="activity-dot"/><div><strong>Data terlindungi antar desa</strong><small>Setiap workspace memiliki batas akses dan data tersendiri.</small></div></div></div>
             <div className="panel"><h2>Status fondasi</h2><div className="notice"><strong>Mode pengembangan.</strong><br/>Autentikasi dasar sudah dipasang. Pemilihan tenant, provisioning, hak akses domain, dan alur operasional masih dalam pembangunan. Jangan gunakan untuk menyimpan data penduduk atau dokumen resmi.</div></div>
