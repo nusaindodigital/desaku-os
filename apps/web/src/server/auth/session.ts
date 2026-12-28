@@ -1,6 +1,8 @@
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
 export async function getCurrentSession() {
-  return auth.api.getSession({ headers: await headers() });
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return null;
+  return user;
 }
