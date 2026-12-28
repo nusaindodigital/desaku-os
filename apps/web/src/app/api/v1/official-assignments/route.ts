@@ -27,7 +27,7 @@ async function context(){
 export async function GET(){
  const c=await context();if("error"in c)return c.error;
  try{
-  const result=await authorized(c.session.user.id,c.workspace.id,"official_assignments.read",async client=>{
+  const result=await authorized(c.session.id,c.workspace.id,"official_assignments.read",async client=>{
    const q=await client.query(`SELECT a.id,a.government_unit_id AS "governmentUnitId",u.name AS "unitName",
     a.office_code AS "officeCode",a.office_name AS "officeName",a.holder_display_name AS "holderDisplayName",
     a.valid_from AS "validFrom",a.valid_to AS "validTo",a.status,a.source_document_id AS "sourceDocumentId"
@@ -54,7 +54,7 @@ export async function POST(req:NextRequest){
  const date=/^\d{4}-\d{2}-\d{2}$/;
  if(!UUID.test(unit)||code.length<1||code.length>40||office.length<2||office.length>160||holder.length>160||!date.test(from)||(to!==null&&(typeof to!=="string"||!date.test(to)))||sourceDocumentId==="INVALID"||(sourceDocumentId!==null&&!UUID.test(sourceDocumentId)))return NextResponse.json({error:"invalid_fields"},{status:400});
  try{
-  const result=await authorized(c.session.user.id,c.workspace.id,"official_assignments.manage",async client=>{
+  const result=await authorized(c.session.id,c.workspace.id,"official_assignments.manage",async client=>{
    const unitRow=await client.query("SELECT 1 FROM government_units WHERE tenant_id=$1 AND id=$2 AND is_active=true",[c.workspace.id,unit]);
    if(!unitRow.rowCount)return{invalidUnit:true};
    if(sourceDocumentId){
@@ -68,7 +68,7 @@ export async function POST(req:NextRequest){
     holder_display_name AS "holderDisplayName",valid_from AS "validFrom",valid_to AS "validTo",status,source_document_id AS "sourceDocumentId"`,
     [c.workspace.id,unit,code,office,holder||null,from,to,sourceDocumentId]);
    await client.query(`INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
-    VALUES($1,$2,'official_assignment.create','official_assignment',$3,'success','Office assignment record created')`,[c.workspace.id,c.session.user.id,q.rows[0].id]);
+    VALUES($1,$2,'official_assignment.create','official_assignment',$3,'success','Office assignment record created')`,[c.workspace.id,c.session.id,q.rows[0].id]);
    return q.rows[0];
   });
   if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});
@@ -89,7 +89,7 @@ export async function PATCH(req:NextRequest){
  if(!UUID.test(id)||!["active","ended","revoked"].includes(String(status))||(status==="active"&&(typeof sourceDocumentId!=="string"||!UUID.test(sourceDocumentId))))return NextResponse.json({error:"invalid_transition"},{status:400});
  try{
   const permission=status==="active"?"official_assignments.verify":"official_assignments.manage";
-  const result=await authorized(c.session.user.id,c.workspace.id,permission,async client=>{
+  const result=await authorized(c.session.id,c.workspace.id,permission,async client=>{
    if(status==="active"){
     const assignment=await client.query("SELECT holder_display_name,valid_from,valid_to FROM official_assignments WHERE tenant_id=$1 AND id=$2 AND status='planned' FOR UPDATE",[c.workspace.id,id]);
     if(!assignment.rowCount)return{notFound:true};
@@ -113,7 +113,7 @@ export async function PATCH(req:NextRequest){
     RETURNING id,status,valid_to AS "validTo",source_document_id AS "sourceDocumentId"`,[c.workspace.id,id,status]);
    if(!q.rowCount)return{notFound:true};
    await client.query(`INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
-    VALUES($1,$2,'official_assignment.'||$4,'official_assignment',$3,'success','Assignment lifecycle transition recorded')`,[c.workspace.id,c.session.user.id,id,status]);
+    VALUES($1,$2,'official_assignment.'||$4,'official_assignment',$3,'success','Assignment lifecycle transition recorded')`,[c.workspace.id,c.session.id,id,status]);
    return q.rows[0];
   });
   if(result&&typeof result==="object"&&"denied"in result)return NextResponse.json({error:"forbidden"},{status:403});
