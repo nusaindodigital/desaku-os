@@ -47,7 +47,7 @@ export async function GET() {
   const c = await context();
   if ("error" in c) return c.error;
   try {
-    const result = await authorized(c.session.user.id, c.workspace.id, "meetings.read", async (client) => {
+    const result = await authorized(c.session.id, c.workspace.id, "meetings.read", async (client) => {
       const q = await client.query(
         `SELECT id, meeting_type AS "meetingType", title, purpose, scheduled_at AS "scheduledAt",
                 location, confidentiality, status, institution_id AS "institutionId",
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await authorized(c.session.user.id, c.workspace.id, "meetings.manage", async (client) => {
+    const result = await authorized(c.session.id, c.workspace.id, "meetings.manage", async (client) => {
       if (institutionId) {
         const institution = await client.query(
           "SELECT 1 FROM village_institutions WHERE tenant_id=$1 AND id=$2 AND status='active'",
@@ -108,12 +108,12 @@ export async function POST(req: NextRequest) {
          VALUES ($1,$2,$3,$4,$5,$6::timestamptz,$7,$8,$9,$10)
          RETURNING id,meeting_type AS "meetingType",title,purpose,scheduled_at AS "scheduledAt",
                    location,confidentiality,status,institution_id AS "institutionId"`,
-        [c.workspace.id, institutionId, meetingType, title, purpose || null, scheduledAt, location || null, confidentiality, status, c.session.user.id],
+        [c.workspace.id, institutionId, meetingType, title, purpose || null, scheduledAt, location || null, confidentiality, status, c.session.id],
       );
       await client.query(
         `INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
          VALUES($1,$2,'meeting.create','governance_meeting',$3,'success','Meeting record created')`,
-        [c.workspace.id, c.session.user.id, inserted.rows[0].id],
+        [c.workspace.id, c.session.id, inserted.rows[0].id],
       );
       return inserted.rows[0];
     });
@@ -149,7 +149,7 @@ export async function PATCH(req: NextRequest) {
   };
 
   try {
-    const result = await authorized(c.session.user.id, c.workspace.id, "meetings.manage", async (client) => {
+    const result = await authorized(c.session.id, c.workspace.id, "meetings.manage", async (client) => {
       const current = await client.query(
         "SELECT status FROM governance_meetings WHERE tenant_id=$1 AND id=$2 FOR UPDATE",
         [c.workspace.id, id],
@@ -163,7 +163,7 @@ export async function PATCH(req: NextRequest) {
       await client.query(
         `INSERT INTO audit_events(tenant_id,actor_user_id,action,object_type,object_id,outcome,reason)
          VALUES($1,$2,'meeting.status.update','governance_meeting',$3,'success',$4)`,
-        [c.workspace.id, c.session.user.id, id, "Meeting status changed to " + status],
+        [c.workspace.id, c.session.id, id, "Meeting status changed to " + status],
       );
       return updated.rows[0];
     });
